@@ -167,11 +167,52 @@ function pairs(a,b){
 }
 const byId=id=>state.deals.find(d=>d.id===id)
 const byGift=s=>state.gifts.find(g=>g.slug===s)
+const quoteCurrencies=Object.freeze({XTR:{title:'Telegram Stars',decimals:0},TON:{title:'TON',decimals:9},RUB:{title:'Рубли',decimals:2},KZT:{title:'Тенге',decimals:2},BYN:{title:'Белорусские рубли',decimals:2},USD:{title:'Доллары',decimals:2},UAH:{title:'Гривны',decimals:2}})
+const quoteNotice='Это предложение для согласования условий, не счёт на оплату. HolyPay не принимает, не резервирует и не выплачивает деньги.'
+let quoteDraft=null
+function normalizedQuoteAmount(value,currency){
+ const c=Object.hasOwn(quoteCurrencies,currency)?quoteCurrencies[currency]:null
+ if(!c||typeof value!=='string'||value.length>24)return null
+ const format=value.trim().replace(',','.')
+ if(!/^\d{1,12}(\.\d{1,9})?$/.test(format))return null
+ const [whole,fraction='']=format.split('.')
+ if(fraction.length>c.decimals||!/[1-9]/.test(whole+fraction))return null
+ const integer=whole.replace(/^0+(?=\d)/,'')
+ const tail=fraction.replace(/0+$/,'')
+ return integer+(tail?'.'+tail:'')
+}
+function quoteChoose(){
+ if(!native||!state.me)return connect()
+ const gifts=available()
+ if(!gifts.length)return modal('Предложить за валюту',note('Сначала обнови подарки из профиля Telegram.')+btn('sync','Обновить подарки','vault'))
+ modal('Предложить за валюту','<p>Выбери свой подарок и укажи желаемую сумму.</p><div class="selectList">'+gifts.map(g=>giftRow(g,'quote-gift:'+g.slug)).join('')+'</div>'+note(quoteNotice))
+}
+function quoteGift(slug){
+ const g=byGift(slug)
+ if(!state.me||!g||g.locked)return toast('Обнови список свободных подарков')
+ quoteDraft={slug}
+ const opts=Object.entries(quoteCurrencies).map(([id,c])=>`<option value="${id}">${esc(c.title)} · ${id}</option>`).join('')
+ modal('Условия предложения',`<div class="summary">${jewel(slug)}<h2>${esc(slugName(slug))}</h2></div><form id="quoteForm" class="quoteForm"><label class="field">Валюта<select id="quoteCurrency" required>${opts}</select></label><label class="field">Сумма<input id="quoteAmount" required inputmode="decimal" maxlength="24" placeholder="0"></label><button type="submit" class="btn primary">Проверить условия</button></form>`+note(quoteNotice))
+}
+function quoteReview(){
+ const g=byGift(quoteDraft?.slug),currency=$('#quoteCurrency')?.value,amount=normalizedQuoteAmount($('#quoteAmount')?.value,currency)
+ if(!state.me||!g||g.locked)return toast('Обнови список свободных подарков')
+ if(!amount){$('#screenError').textContent='Укажи положительную сумму с допустимой точностью валюты.';return}
+ const label=slugName(g.slug)
+ quoteDraft={slug:g.slug,currency,amount,text:'HolyPay · предложение для согласования\nПодарок: '+label+'\nЖелаемая сумма: '+amount+' '+currency+'\n'+quoteNotice+' Не отправляйте средства или подарки для проверки.'}
+ modal('Условия готовы',`<div class="summary">${jewel(g.slug)}<h2>${esc(label)}</h2></div><div class="walletSummary"><small>Желаемая сумма</small><strong>${esc(amount)} <span>${esc(currency)}</span></strong></div>`+note(quoteNotice)+btn('quote-copy','Скопировать условия','copy')+btn('quote-choose','Изменить предложение','arrow','secondary'))
+}
+async function copyQuote(){
+ const gift=byGift(quoteDraft?.slug)
+ if(!state.me||!gift||gift.locked||!quoteDraft?.text)return toast('Предложение недоступно')
+ try{await navigator.clipboard.writeText(quoteDraft.text);toast('Условия скопированы')}
+ catch{modal('Скопируй условия','<label class="field">Текст предложения<textarea readonly rows="7">'+esc(quoteDraft.text)+'</textarea></label>');sheet.querySelector('textarea').select()}
+}
 function giftCard(slug){
  const g=byGift(slug)
  if(!g)return toast('Обнови хранилище')
  modal('Твой подарок','<div class="summary">'+jewel(slug)+'<h2>'+esc(slugName(slug))+'</h2><small>'+esc(g.model)+'</small></div>'+
-  (g.locked?btn('deal:'+g.locked,'Открыть сделку','lock'):btn('offer:'+slug,'Предложить обмен','swap'))+
+  (g.locked?btn('deal:'+g.locked,'Открыть сделку','lock'):btn('offer:'+slug,'Предложить обмен','swap')+btn('quote-gift:'+slug,'Предложить за валюту','vault','secondary'))+
   btn('nft:'+slug,'Посмотреть в Telegram','arrow','secondary'))
 }
 function choose(offer=null){
@@ -279,7 +320,10 @@ function handleAction(key){
  if(busy)return
  if(op==='home'||op.startsWith('go-'))return go(op==='home'?'home':op.slice(3))
  if(['storage','safety','invites','help'].includes(op))return explain(op)
- if(op==='quick')return modal('Быстрые действия','<div class="quickList">'+menu('sync','vault','Обновить подарки','Из профиля Telegram')+menu('create','swap','Создать сделку','Предложить обмен')+menu('join','scan','По коду','Посмотреть приглашение')+menu('wallet','vault','Баланс','Способы пополнения')+'</div>')
+ if(op==='quick')return modal('Быстрые действия','<div class="quickList">'+menu('sync','vault','Обновить подарки','Из профиля Telegram')+menu('create','swap','Создать сделку','Предложить обмен')+menu('join','scan','По коду','Посмотреть приглашение')+menu('quote-choose','swap','Предложить за валюту','Подготовить условия обмена')+menu('wallet','vault','Баланс','Способы пополнения')+'</div>')
+ if(op==='quote-choose')return quoteChoose()
+ if(op==='quote-gift')return quoteGift(id)
+ if(op==='quote-copy')return copyQuote()
  if(op==='wallet')return wallet()
  if(op==='wallet-method')return walletMethod(id)
  if(op==='wallet-history')return walletHistory()
@@ -352,6 +396,7 @@ root.addEventListener('click',e=>{
 root.addEventListener('submit',e=>{
  e.preventDefault()
  const current=e.target
+ if(current.id==='quoteForm')return quoteReview()
  if(current.id==='inviteForm')return task(()=>preview($('#code').value))
  if(current.id==='helpForm')return task(async()=>{
   await request('help',{body:$('#question').value.trim()})
@@ -366,7 +411,7 @@ root.querySelectorAll('nav label').forEach(el=>{
 root.addEventListener('keydown',e=>{
  if(e.key==='Escape')back()
  if(overlay.hidden||e.key!=='Tab')return
- const items=Array.from(sheet.querySelectorAll('button,input,textarea,summary')).filter(n=>!n.disabled&&n.offsetWidth)
+ const items=Array.from(sheet.querySelectorAll('button,input,select,textarea,summary')).filter(n=>!n.disabled&&n.offsetWidth)
  if(!items.length)return
  if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}
  if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
