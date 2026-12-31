@@ -1,0 +1,7 @@
+project_id = "holypay"
+
+[functions.holypay]
+enabled = true
+# Requests carry Telegram-signed initData. The handler validates it before any RPC.
+verify_jwt = false
+entrypoint = "./functions/holypay/index.ts"
