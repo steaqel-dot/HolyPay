@@ -19,9 +19,13 @@ async function bot(method,data={}){
   return json.result
  }catch{throw new Fault('telegram')}
 }
-let botUser=''
+let botUser='', botRefresh=0
 async function getBot(){
- if(!botUser)botUser=(await bot('getMe')).username
+ if(Date.now()>botRefresh){
+  botRefresh=Date.now()+30000
+  botUser=(await bot('getMe')).username
+  botRefresh=Date.now()+600000
+ }
  return botUser
 }
 function appButton(id){
@@ -77,7 +81,11 @@ export async function handler(request){
   'Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST, OPTIONS, GET','Vary':'Origin','X-Content-Type-Options':'nosniff'}
  const reply=(value,status=200)=>Response.json(value,{headers,status})
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
- if(request.method==='GET')return reply({name:'HolyPay',ready:Boolean(env('TELEGRAM_BOT_TOKEN')),version:1})
+ if(request.method==='GET'){
+  const ready=Boolean(env('TELEGRAM_BOT_TOKEN'))
+  const username=ready&&url.searchParams.get('public')==='bot'?await getBot().catch(()=>null):null
+  return reply({name:'HolyPay',ready,bot:username||null,version:2})
+ }
  if(request.method!=='POST')return reply({error:'invalid'},405)
  if(!env('TELEGRAM_BOT_TOKEN'))return reply({error:'not_configured'},503)
  try{

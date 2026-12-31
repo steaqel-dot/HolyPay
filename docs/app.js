@@ -4,8 +4,14 @@ const brand=`<button type="button" class="brand" data-do="home" aria-label="Holy
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const when=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+const ago=t=>{
+ const minutes=Math.floor((Date.now()-new Date(t).getTime())/60000)
+ if(minutes<1)return 'только что'
+ if(minutes>=1440)return when(t)
+ return new Intl.RelativeTimeFormat('ru',{numeric:'always'}).format(minutes<60?-minutes:-Math.floor(minutes/60),minutes<60?'minute':'hour')
+}
 const states={open:'Ждёт участника',proposed:'Есть предложение',agreed:'Условия согласованы',verified:'Обмен подтверждён',disputed:'На проверке',cancelled:'Отменена',expired:'Срок истёк',moderated:'Спор закрыт',resolved:'Обращение закрыто',sync:'Подарки обновлены',help:'Новое обращение',paused:'Создание приостановлено',resumed:'Приём возобновлён'}
-const errors={not_configured:'Бот ещё не подключён к серверу.',login:'Закрой мини-приложение и открой заново из меню бота.',blocked:'Доступ ограничен. Можно обратиться в поддержку.',rate:'Слишком много запросов. Подожди минуту.',wait:'Обновление уже выполнено. Подожди несколько секунд.',retry:'Данные изменились. Обнови хранилище.',large:'Telegram вернул слишком большую коллекцию. Предыдущие данные сохранены.',telegram:'Telegram не ответил. Повтори позже. Данные не изменены.',ownership:'Telegram не подтвердил владельца. Обнови хранилище.',reserved:'Подарок уже занят в другой сделке.',invalid:'Проверь введённые данные.',forbidden:'Недостаточно прав.',limit:'Сначала закрой одно из предыдущих обращений или предложений.',state:'Состояние сделки изменилось. Обнови список.',not_found:'Код не найден или сделка уже недоступна.',closed:'Срок приглашения истёк.',paused:'Создание новых сделок приостановлено.',pending:'Смена обоих владельцев пока не подтверждена. Резерв сохранён.',database:'Не удалось получить данные. Открой сделку ещё раз для проверки.',offline:'Открой приложение из меню бота в Telegram.',unavailable:'Нет ответа сервера. Обнови данные перед повторной попыткой.'}
+const errors={not_configured:'Бот ещё не подключён к серверу.',login:'Закрой мини-приложение и открой заново из меню бота.',blocked:'Доступ ограничен. Можно обратиться в поддержку.',rate:'Слишком много запросов. Подожди минуту.',wait:'Обновление уже выполнено. Подожди несколько секунд.',retry:'Данные изменились. Обнови хранилище.',large:'Telegram вернул слишком большую коллекцию. Предыдущие данные сохранены.',telegram:'Telegram не ответил. Проверь статус перед повторной попыткой.',cooldown:'Telegram временно ограничил передачу этого подарка.',ownership:'Telegram не подтвердил владельца. Обнови хранилище.',reserved:'Подарок уже занят в другой сделке.',invalid:'Проверь введённые данные.',forbidden:'Недостаточно прав.',limit:'Сначала закрой одно из предыдущих обращений или предложений.',state:'Состояние сделки изменилось. Обнови список.',not_found:'Код не найден или сделка уже недоступна.',closed:'Срок приглашения истёк.',paused:'Создание новых сделок приостановлено.',pending:'Смена обоих владельцев пока не подтверждена. Резерв сохранён.',database:'Не удалось получить данные. Открой сделку ещё раз для проверки.',offline:'Открой приложение из меню бота в Telegram.',unavailable:'Нет ответа сервера. Обнови данные перед повторной попыткой.'}
 const guides=[['guard','safety','Как устроен<br>резерв','Безопасность'],['chain','invites','Вход<br>по коду','Приглашения'],['safe','storage','Подарки<br>из профиля','Хранилище']]
 const menu=(act,icon,title,sub)=>`<button class="support" data-do="${esc(act)}"><i>${ic(icon,23)}</i><div class="grow"><strong>${esc(title)}</strong><small>${esc(sub)}</small></div>${ic('next',17)}</button>`
 const note=t=>'<div class="noticeBox">'+ic('info',18)+'<span>'+esc(t)+'</span></div>'
@@ -89,7 +95,7 @@ function render(){
  else if(!native)intro=menu('connect','profile','Открыть в Telegram','Вход через меню бота HolyPay')
  else if(!state.me)intro=menu('reload','clock','Подключаем профиль','Проверяем данные Telegram')
  else if(state.me.synced)intro=menu('go-vault','vault','Подарков в хранилище · '+state.gifts.length,'Доступно для обмена · '+available().length)
- $('#feed').innerHTML=section(state.me?'Последние сделки':'С чего начать','')+'<div class="ledger">'+(state.feed.length?state.feed.map(x=>`<div class="row">${jewel(x.offered)}<div class="grow"><strong>${esc(slugName(x.offered))} ↔ ${esc(slugName(x.wanted))}</strong><small>${when(x.updated_at)}</small></div>${jewel(x.wanted)}</div>`).join(''):intro)+'</div>'+(state.me&&!state.feed.length?'<small class="offline">Здесь появятся подтверждённые обмены.</small>':'')
+ $('#feed').innerHTML=section(state.me?'Последние сделки':'С чего начать','')+'<div class="ledger">'+(state.feed.length?state.feed.map(x=>`<div class="row">${jewel(x.offered)}<div class="grow"><strong>${esc(slugName(x.offered))} ↔ ${esc(slugName(x.wanted))}</strong><small>${ago(x.updated_at)}</small></div>${jewel(x.wanted)}</div>`).join(''):intro)+'</div>'+(state.me&&!state.feed.length?'<small class="offline">Здесь появятся подтверждённые обмены.</small>':'')
  if(tab==='vault')page.innerHTML=vault()
  if(tab==='swap')page.innerHTML=dealsPage()
  if(tab==='profile')page.innerHTML=profile()
@@ -163,7 +169,7 @@ function confirmOffer(slug,joining){
  if(joining&&!activeInvite)return
  modal('Проверь условия',(joining?pairs(slug,activeInvite.offered):'<div class="summary">'+jewel(slug)+'<h2>'+esc(slugName(slug))+'</h2></div>')+
   '<p>'+(joining?'Ты предлагаешь свой подарок слева. Второй участник сможет принять предложение или отказаться.':'Создадим приватное приглашение на 24 часа. Второй участник предложит свой подарок, а ты решишь, согласиться ли на обмен.')+'</p>'+
-  note('Подарки останутся у владельцев. HolyPay не выступает гарантом.')+btn((joining?'submitjoin:':'submitopen:')+slug,joining?'Предложить обмен':'Создать приглашение','swap')+btn('close','Отмена','','plain'))
+  note('Подарки остаются у владельцев. HolyPay не выступает гарантом. Участники увидят Telegram ID друг друга. После подтверждения в ленте появятся названия и номера подарков.')+btn((joining?'submitjoin:':'submitopen:')+slug,joining?'Предложить обмен':'Создать приглашение','swap')+btn('close','Отмена','','plain'))
 }
 const inviteLink=id=>state.bot?'https://t.me/'+state.bot+'?start=swap_'+id:id
 function showDeal(id){
@@ -273,7 +279,7 @@ function handleAction(key){
  if(op==='copy')return copy(id)
  if(op==='share'){
   if(!state.bot)return copy(id)
-  return tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(inviteLink(id))+'&text='+encodeURIComponent('Предложение обмена · HolyPay'))
+  return tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(inviteLink(id))+'&text='+encodeURIComponent('Предложение обмена · HolyPay\nКод для входа вручную\n'+id))
  }
  if(op==='deal')return showDeal(id)
  if(op==='gift')return giftCard(id)
@@ -352,6 +358,16 @@ function updateIdle(){
 }
 document.addEventListener('visibilitychange',updateIdle)
 setInterval(updateIdle,30000)
+// In a regular browser, only fetch the public bot username. Never send user data.
+if(!native&&location.protocol==='https:'){
+ fetch(endpoint+'?public=bot',{credentials:'omit',cache:'no-store',redirect:'error'})
+  .then(r=>r.json()).then(x=>{
+   if(/^[a-zA-Z0-9_]{3,32}$/.test(x.bot||'')){
+    botName=x.bot
+    if(!overlay.hidden&&$('#title')?.textContent==='Вход через Telegram')connect()
+   }
+  }).catch(()=>{})
+}
 render()
 if(native){
  attempt(()=>tg.ready())

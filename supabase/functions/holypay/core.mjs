@@ -40,7 +40,9 @@ export async function giftsOf(api,user_id){
   for(const g of r.gifts){
    const x=g?.gift,slug=x?.name?.toLowerCase()
    if(g.type!=='unique'||x?.is_burned||x?.is_from_blockchain||!slugOK(slug))continue
-   batch.set(slug,{slug,title:String(x.base_name||slug.split('-')[0]),model:String(x.model?.name||'')})
+   const gift={slug,title:String(x.base_name||slug.split('-')[0]),model:String(x.model?.name||'')}
+   if(g.next_transfer_date*1000>Date.now())gift.cooldown=g.next_transfer_date
+   batch.set(slug,gift)
   }
   offset=r.next_offset||''
  }while(offset)
@@ -76,6 +78,7 @@ export async function dispatch(req,who,rpc,api){
    const started=Date.now(),gifts=await giftsOf(api,who.uid)
    if(op==='sync')return rpc('sync',{started,gifts:[...gifts.values()]})
    if(!gifts.has(gift))throw new Fault('ownership')
+   if(gifts.get(gift).cooldown)throw new Fault('cooldown')
    return rpc(op,op==='join'?{gift,id}:{gift})
   }
   case 'agree': case 'verify':case 'withdraw':{
@@ -86,6 +89,7 @@ export async function dispatch(req,who,rpc,api){
    const match=compareOwners(deal,a,b)
    if(op==='agree'){
     if(match.outcome!=='unchanged')throw new Fault('ownership')
+    if(a.get(deal.offered)?.cooldown||b.get(deal.wanted)?.cooldown)throw new Fault('cooldown')
     return rpc('agree',{id})
    }
    return rpc('applycheck',{id,intent:op,...match})
