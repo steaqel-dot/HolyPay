@@ -22,7 +22,24 @@ const hero=`<div class="hero"><div class="wall" aria-hidden="true"></div>${ribbo
 <button class="handleButton" data-do="go-profile"><span id="displayNick">в HolyPay</span></button>
 <button type="button" class="fact" data-do="safety"><span>Обмен подарками<br>между участниками</span></button></div>
 ${seatedMascot()}</div>${startButtons}</div>`
-const home=`<div class="homescreen">${hero}<div id="pending"></div>
+const paymentOptions=[
+ {id:'stars',symbol:'★',title:'Telegram Stars',detail:'XTR · оплата в Telegram',status:'Не подключено',notice:'Оплата цифровых товаров и услуг в Telegram проводится через Stars. Приём платежей HolyPay ещё не подключён.'},
+ {id:'crypto',symbol:'₿',title:'Криптовалюта',detail:'Цифровая валюта',status:'Недоступно',notice:'Криптовалютные пополнения не подключены. Для цифровых покупок внутри Telegram нужны Stars.'},
+ {id:'rub',symbol:'₽',title:'Российский рубль',detail:'RUB',status:'Недоступно',notice:'Пополнение в рублях не подключено. Внутри Telegram цифровые покупки оплачиваются Stars.'},
+ {id:'byn',symbol:'Br',title:'Белорусский рубль',detail:'BYN',status:'Недоступно',notice:'Пополнение в белорусских рублях не подключено. Внутри Telegram цифровые покупки оплачиваются Stars.'}
+]
+const walletCard=()=>`<section class="walletCard" aria-label="Баланс HolyPay"><div class="walletTop"><div><small>Мой баланс</small><strong class="walletAmount">— <span>XTR</span></strong><span class="walletStatus">Платежи не подключены</span></div><span class="walletIcon">${ic('vault',25)}</span></div><div class="walletActions"><button type="button" class="walletPrimary" data-do="wallet" aria-label="Способы пополнения"><span aria-hidden="true">＋</span> Пополнить</button><button type="button" class="walletSecondary" data-do="wallet-history">История</button></div></section>`
+function wallet(){
+ modal('Пополнение баланса',`<div class="walletSummary"><small>Баланс HolyPay</small><strong>— <span>XTR</span></strong></div><h3 class="walletTitle">Способы пополнения</h3><div class="walletMethods">${paymentOptions.map(p=>`<button type="button" class="walletMethod" data-do="wallet-method:${p.id}"><span class="walletMethodIcon ${p.id}">${esc(p.symbol)}</span><span class="walletMethodText"><strong>${esc(p.title)}</strong><small>${esc(p.detail)}</small><small class="walletMethodStatus">${esc(p.status)}</small></span>${ic('next',16)}</button>`).join('')}</div>`+note('Платежи не принимаются. Не отправляй деньги или подарки на сторонние счета.'))
+}
+function walletMethod(id){
+ const p=paymentOptions.find(m=>m.id===id);if(!p)return
+ modal(p.title,`<div class="walletProvider"><span class="walletMethodIcon ${p.id}">${esc(p.symbol)}</span><h3>${esc(p.detail)}</h3><span class="walletMethodStatus">${esc(p.status)}</span></div>`+note(p.notice)+btn('wallet','Все способы','arrow','secondary'))
+}
+function walletHistory(){
+ modal('История операций','<div class="walletEmpty">'+ic('clock',32)+'<h3>Операций нет</h3><p>История платежей появится после подключения. Средства не принимаются.</p></div>'+btn('wallet','Способы пополнения','arrow','secondary'))
+}
+const home=`<div class="homescreen">${hero}<div class="walletHome">${walletCard()}</div><div id="pending"></div>
 <section class="discovery sales"><div id="feed"></div></section>
 <section class="discovery guide">${section('Гид по обмену','')}
 <div class="shelf guides">${guides.map(([k,a,t,m])=>'<button class="story '+k+'" data-do="'+a+'"><span class="obj"></span><small>'+m+'</small><strong>'+t+'</strong></button>').join('')}</div></section>
@@ -123,6 +140,7 @@ function dealsPage(){
 function profile(){
  return '<h1>Профиль</h1><div class="userHeader">'+bot('happy')+'<h2>'+esc(state.me?alias():'HolyPay')+'</h2>'+(state.me?textBtn('copyid','Telegram ID · '+state.me.id):textBtn('connect','Войти через Telegram'))+'</div>'+
  (state.me?`<div class="userStats"><button data-do="go-vault"><b>${state.gifts.length}</b><span>В хранилище</span></button><button data-do="go-swap"><b>${state.deals.filter(active).length}</b><span>Активных сделок</span></button></div>`:'')+
+ walletCard()+
  (state.me?.admin?menu('admin','tune','Админ-панель','Сделки, пользователи и бот'):'')+
  (state.me?menu('notify','bell','Уведомления бота',state.me.notify?'Включены':'Отключены'):'')+
  menu('appearance','surface','Оформление','Фон и анимация')+
@@ -261,7 +279,10 @@ function handleAction(key){
  if(busy)return
  if(op==='home'||op.startsWith('go-'))return go(op==='home'?'home':op.slice(3))
  if(['storage','safety','invites','help'].includes(op))return explain(op)
- if(op==='quick')return modal('Быстрые действия','<div class="quickList">'+menu('sync','vault','Обновить подарки','Из профиля Telegram')+menu('create','swap','Создать сделку','Предложить обмен')+menu('join','scan','По коду','Посмотреть приглашение')+'</div>')
+ if(op==='quick')return modal('Быстрые действия','<div class="quickList">'+menu('sync','vault','Обновить подарки','Из профиля Telegram')+menu('create','swap','Создать сделку','Предложить обмен')+menu('join','scan','По коду','Посмотреть приглашение')+menu('wallet','vault','Баланс','Способы пополнения')+'</div>')
+ if(op==='wallet')return wallet()
+ if(op==='wallet-method')return walletMethod(id)
+ if(op==='wallet-history')return walletHistory()
  if(op==='appearance')return appearance()
  if(op==='skin'||op==='motion'){
   if(op==='skin')skin=id
@@ -379,4 +400,3 @@ if(native){
   if(code)await preview(code)
  })
 }
-
