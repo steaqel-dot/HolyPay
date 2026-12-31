@@ -74,3 +74,37 @@ footer{line-height:1.4}
 @media(min-width:820px){.discovery .ledger{grid-template-columns:repeat(auto-fit,minmax(292px,1fr))}}
 @media(max-width:350px){.ledger .support{gap:9px;padding:12px}.ledger .support small{font-size:.8rem}.ledger .support i{width:35px;height:35px}}
 
+
+/* HolyPay balance: independent preview; no payment collection */
+.walletHome{margin:0 0 18px}
+.walletCard{padding:18px;border:1px solid #dfe8f4;border-radius:22px;background:linear-gradient(125deg,#f0f6ff 0%,#f9fbff 65%,#fff 100%);color:#1c263a;margin:10px 0 16px}
+.walletTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.walletTop small,.walletSummary small{display:block;color:#5d6d84;font-size:.87rem;font-weight:600}
+.walletAmount,.walletSummary strong{font-size:clamp(1.9rem,8vw,2.4rem);line-height:1.2;letter-spacing:-.055em;display:block;margin:4px 0;font-variant-numeric:tabular-nums}
+.walletAmount span,.walletSummary strong span{font-size:1.03rem;letter-spacing:0;font-weight:600;color:#63748a}
+.walletStatus{display:block;font-size:.75rem;color:#687993}
+.walletIcon{width:47px;height:47px;border-radius:15px;background:#e0ebff;color:#2865cb;display:grid;place-items:center;flex:none}
+.walletActions{display:grid;grid-template-columns:1.25fr 1fr;gap:9px;margin-top:17px}
+.walletActions button{min-width:0;min-height:45px;border-radius:14px;font-size:.93rem;white-space:nowrap;font-weight:650;padding:8px 9px}
+.walletPrimary{background:var(--accent);color:#fff}
+.walletPrimary span{font-size:1.14rem;line-height:1}
+.walletSecondary{background:#fff;color:#175dbb;border:1px solid #dce6f8}
+.walletSummary{padding:17px;border-radius:20px;background:var(--soft);margin:6px 0 20px}
+.walletTitle{margin:7px 0 11px!important}
+.walletMethods{display:grid;gap:8px;margin-bottom:12px}
+.walletMethod{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:72px;padding:12px;background:var(--soft);border-radius:16px}
+.walletMethodText{min-width:0;flex:1;display:grid;gap:3px;color:var(--ink,#1d2638)}
+.walletMethodText strong{font-size:.98rem;line-height:1.15}
+.walletMethodText small{font-size:.8rem;line-height:1.2}
+.walletMethodIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;font-size:1.27rem;font-weight:750;background:#dce9f8;color:#2862b8}
+.walletMethodIcon.stars{background:#fff0c7;color:#b17614}
+.walletMethodIcon.crypto{background:#e1ebfb;color:#3764a4}
+.walletMethodIcon.rub{background:#e0f3e9;color:#27784e}
+.walletMethodIcon.byn{background:#ede8fb;color:#6651ac;font-size:1rem}
+.walletMethodStatus{color:#657589!important;font-size:.76rem!important}
+.walletProvider,.walletEmpty{text-align:center;padding:19px 8px 14px;color:var(--ink,#1d2638)}
+.walletProvider .walletMethodIcon{margin:0 auto 10px;width:58px;height:58px;font-size:1.5rem}
+.walletProvider h3,.walletEmpty h3{margin:8px 0 5px}
+.walletEmpty svg{color:var(--accent)}
+.walletEmpty p{margin:8px 0;line-height:1.4}
+@media(max-width:350px){.walletCard{padding:14px}.walletActions button{font-size:.83rem}.walletMethod{padding:10px;gap:9px}}
