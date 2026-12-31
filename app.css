@@ -108,3 +108,10 @@ footer{line-height:1.4}
 .walletEmpty svg{color:var(--accent)}
 .walletEmpty p{margin:8px 0;line-height:1.4}
 @media(max-width:350px){.walletCard{padding:14px}.walletActions button{font-size:.83rem}.walletMethod{padding:10px;gap:9px}}
+
+/* Non-binding exchange quote composer */
+.quoteForm{display:grid;gap:10px;margin:15px 0}
+.quoteForm .field{display:flex;flex-direction:column;gap:6px}
+.quoteForm select,.quoteForm input{width:100%;min-height:46px;padding:12px;border-radius:12px;border:1px solid #cfdaea;background:var(--soft);color:var(--ink,#172233);font:inherit}
+.quoteForm .btn{margin-top:3px}
+.walletSummary strong{overflow-wrap:anywhere}
