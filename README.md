@@ -45,3 +45,7 @@
 - Состояние сервера можно посмотреть [по этому адресу](https://xyhekxvokqpkaorjnylp.supabase.co/functions/v1/holypay). Значение `ready` показывает наличие настройки токена. Само по себе оно не подтверждает, что бот отвечает.
 
 [Telegram Mini Apps](https://core.telegram.org/bots/webapps) · [Bot API](https://core.telegram.org/bots/api#getusergifts) · [Supabase Secrets](https://supabase.com/docs/guides/functions/secrets) · [Условия GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+
+### TON Connect (address only)
+
+In Profile → TON wallet, a Telegram-authenticated member can connect Keeper/Tonkeeper or Walt through the official version-pinned TON Connect browser SDK. The manifest and the two wallet registry entries are served by HolyPay. The browser keeps connection state separately for each authenticated Telegram member. The UI shows the connected public address and supports disconnecting; it does not persist any wallet binding to Supabase. No transfer, transaction signing, balance credit, custody, payment invoice or withdrawal is requested. The existing payment methods remain disabled.

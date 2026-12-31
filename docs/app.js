@@ -34,7 +34,7 @@ function wallet(){
 }
 function walletMethod(id){
  const p=paymentOptions.find(m=>m.id===id);if(!p)return
- modal(p.title,`<div class="walletProvider"><span class="walletMethodIcon ${p.id}">${esc(p.symbol)}</span><h3>${esc(p.detail)}</h3><span class="walletMethodStatus">${esc(p.status)}</span></div>`+note(p.notice)+btn('wallet','Все способы','arrow','secondary'))
+ modal(p.title,`<div class="walletProvider"><span class="walletMethodIcon ${p.id}">${esc(p.symbol)}</span><h3>${esc(p.detail)}</h3><span class="walletMethodStatus">${esc(p.status)}</span></div>`+note(p.notice)+(id==='crypto'?btn('ton-wallet','Подключить кошелёк','vault','secondary'):'')+btn('wallet','Все способы','arrow','secondary'))
 }
 function walletHistory(){
  modal('История операций','<div class="walletEmpty">'+ic('clock',32)+'<h3>Операций нет</h3><p>История платежей появится после подключения. Средства не принимаются.</p></div>'+btn('wallet','Способы пополнения','arrow','secondary'))
@@ -141,6 +141,7 @@ function profile(){
  return '<h1>Профиль</h1><div class="userHeader">'+bot('happy')+'<h2>'+esc(state.me?alias():'HolyPay')+'</h2>'+(state.me?textBtn('copyid','Telegram ID · '+state.me.id):textBtn('connect','Войти через Telegram'))+'</div>'+
  (state.me?`<div class="userStats"><button data-do="go-vault"><b>${state.gifts.length}</b><span>В хранилище</span></button><button data-do="go-swap"><b>${state.deals.filter(active).length}</b><span>Активных сделок</span></button></div>`:'')+
  walletCard()+
+ menu('ton-wallet','vault','TON-кошелёк','Связать кошелёк · без переводов')+
  (state.me?.admin?menu('admin','tune','Админ-панель','Сделки, пользователи и бот'):'')+
  (state.me?menu('notify','bell','Уведомления бота',state.me.notify?'Включены':'Отключены'):'')+
  menu('appearance','surface','Оформление','Фон и анимация')+
@@ -327,6 +328,10 @@ function handleAction(key){
  if(op==='wallet')return wallet()
  if(op==='wallet-method')return walletMethod(id)
  if(op==='wallet-history')return walletHistory()
+ if(op==='ton-wallet')return showTonWallet()
+ if(op==='ton-connect')return connectTonWallet(id)
+ if(op==='ton-disconnect')return disconnectTonWallet()
+ if(op==='ton-cancel')return cancelTonWallet()
  if(op==='appearance')return appearance()
  if(op==='skin'||op==='motion'){
   if(op==='skin')skin=id
