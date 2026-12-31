@@ -47,18 +47,28 @@ export async function configureBot(api,url,hook,hookSecret){
 function serviceKey(){
  return JSON.parse(env('SUPABASE_SECRET_KEYS')||'{}').default||env('SUPABASE_SERVICE_ROLE_KEY')
 }
-async function database(user,op,payload){
+async function databaseRpc(name,params){
  const key=serviceKey()
  if(!key)throw new Fault('database')
  const headers={'Content-Type':'application/json',apikey:key}
  if(!key.startsWith('sb_secret_'))headers.Authorization='Bearer '+key
- const r=await fetch(env('SUPABASE_URL')+'/rest/v1/rpc/holypay_api',{
-  method:'POST',headers,body:JSON.stringify({...user,op,payload}),redirect:'error',signal:AbortSignal.timeout(10000)
+ const r=await fetch(env('SUPABASE_URL')+'/rest/v1/rpc/'+name,{
+  method:'POST',headers,body:JSON.stringify(params),redirect:'error',signal:AbortSignal.timeout(10000)
  })
  if(!r.ok)throw new Fault('database')
  const value=await r.json()
- if(value.error)throw new Fault(value.error)
+ if(value?.error)throw new Fault(value.error)
  return value
+}
+function database(user,op,payload){
+ return databaseRpc('holypay_api',{...user,op,payload})
+}
+async function hasAdminGrant(user){
+ if(String(user.uid)===env('HOLYPAY_ADMIN_ID'))return true
+ // Telegram identity is verified by authenticate before this check.
+ // Deny elevated access on missing grant, malformed result or DB failure.
+ try{return (await databaseRpc('holypay_has_admin_grant',{p_member_id:user.uid}))===true}
+ catch{return false}
 }
 async function onUpdate(update){
  const m=update?.message
@@ -84,7 +94,7 @@ export async function handler(request){
  if(request.method==='GET'){
   const ready=Boolean(env('TELEGRAM_BOT_TOKEN'))
   const username=ready&&url.searchParams.get('public')==='bot'?await getBot().catch(()=>null):null
-  return reply({name:'HolyPay',ready,bot:username||null,version:2})
+  return reply({name:'HolyPay',ready,bot:username||null,version:3})
  }
  if(request.method!=='POST')return reply({error:'invalid'},405)
  if(!env('TELEGRAM_BOT_TOKEN'))return reply({error:'not_configured'},503)
@@ -100,7 +110,7 @@ export async function handler(request){
   if(hook){await onUpdate(input);return reply({ok:true})}
   const user=await authenticate(input?.initData,env('TELEGRAM_BOT_TOKEN'))
   if(!user)return reply({error:'login'},401)
-  user.is_admin=String(user.uid)===env('HOLYPAY_ADMIN_ID')
+  user.is_admin=await hasAdminGrant(user)
   const rpc=(op,payload)=>database(user,op,payload)
   if(input.op==='install'){
    if(!user.is_admin)return reply({error:'forbidden'},403)

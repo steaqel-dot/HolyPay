@@ -154,3 +154,40 @@ test('Signed requests bind RPC identity to Telegram, hide the outbox and respect
   assert.equal(seen.at(-1).body.reply_markup.inline_keyboard[0][0].web_app.url,env.HOLYPAY_APP_URL+'?invite='+id)
  }finally{globalThis.fetch=originalFetch;delete globalThis.Deno}
 })
+test('Additional administrator comes only from signed Telegram identity and private grants', async()=>{
+ const env={TELEGRAM_BOT_TOKEN:secret,HOLYPAY_ADMIN_ID:'99',SUPABASE_URL:'https://db.example.test',HOLYPAY_APP_URL:'https://app.example.test/',SUPABASE_SECRET_KEYS:JSON.stringify({default:'sb_secret_fixture'})}
+ const oldFetch=globalThis.fetch
+ globalThis.Deno={env:{get:k=>env[k]}}
+ const signed=fixture(Math.floor(Date.now()/1000))
+ const call=(data={})=>handler(new Request('https://db.example.test/functions/v1/holypay',{method:'POST',headers:{'content-type':'application/json',origin:'https://app.example.test'},body:JSON.stringify({op:'admin',initData:signed,uid:999,is_admin:true,...data})}))
+ const seen=[]
+ let grant=true
+ globalThis.fetch=async(address,args)=>{
+  const path=new URL(address).pathname,body=JSON.parse(args.body)
+  seen.push({path,body})
+  assert.equal(args.headers.apikey,'sb_secret_fixture')
+  if(path.endsWith('/holypay_has_admin_grant')){
+   assert.deepEqual(body,{p_member_id:42})
+   return grant==='error'?new Response('',{status:503}):Response.json(grant)
+  }
+  assert.ok(path.endsWith('/holypay_api'))
+  assert.equal(body.uid,42);assert.equal(body.is_admin,true);assert.equal(body.op,'admin')
+  return Response.json({admin:true})
+ }
+ try{
+  assert.equal((await call()).status,200)
+  assert.equal(seen.length,2)
+  for(const deny of [false,'true',{},'error']){
+   grant=deny;seen.length=0
+   assert.equal((await call()).status,403)
+   assert.equal(seen.length,1)
+  }
+  seen.length=0
+  assert.equal((await call({initData:'fake'})).status,401)
+  assert.equal(seen.length,0)
+  env.HOLYPAY_ADMIN_ID='42';seen.length=0
+  assert.equal((await call()).status,200)
+  assert.equal(seen.length,1)
+  assert.ok(seen[0].path.endsWith('/holypay_api'))
+ }finally{globalThis.fetch=oldFetch;delete globalThis.Deno}
+})
