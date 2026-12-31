@@ -115,3 +115,6 @@ footer{line-height:1.4}
 .quoteForm select,.quoteForm input{width:100%;min-height:46px;padding:12px;border-radius:12px;border:1px solid #cfdaea;background:var(--soft);color:var(--ink,#172233);font:inherit}
 .quoteForm .btn{margin-top:3px}
 .walletSummary strong{overflow-wrap:anywhere}
+
+/* Local-only wallet connection */
+.tonAddress{display:block;overflow-wrap:anywhere;font-size:14px;line-height:1.5;color:var(--ink,#172233);margin-top:8px}
