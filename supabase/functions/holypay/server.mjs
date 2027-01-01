@@ -1,6 +1,8 @@
 import {authenticate,secretForHook,isId,Fault,dispatch} from './core.mjs'
 const env=k=>Deno.env.get(k)?.trim()||''
-const webRoot=()=>env('HOLYPAY_APP_URL')||'https://steaqel-dot.github.io/HolyPay/'
+const renderApp='https://holypay-web.onrender.com'
+const webRoot=()=>env('HOLYPAY_APP_URL')||renderApp+'/'
+const webOrigins=new Set([renderApp,'https://holypay.onrender.com','https://steaqel-dot.github.io'])
 const hookUrl=()=>env('SUPABASE_URL')+'/functions/v1/holypay/hook'
 const welcome='HolyPay · обмен подарками между участниками. Сервис не принимает подарки на хранение и не выступает гарантом.'
 const events={
@@ -88,7 +90,7 @@ async function notify(result){
 export async function handler(request){
  const url=new URL(request.url),app=new URL(webRoot())
  const origin=request.headers.get('Origin')
- const allowedOrigin=origin==='https://holypay.onrender.com'?origin:app.origin
+ const allowedOrigin=webOrigins.has(origin)?origin:app.origin
  const headers={'Cache-Control':'no-store','Access-Control-Allow-Origin':allowedOrigin,
   'Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST, OPTIONS, GET','Vary':'Origin','X-Content-Type-Options':'nosniff'}
  const reply=(value,status=200)=>Response.json(value,{headers,status})

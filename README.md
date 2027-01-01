@@ -1,13 +1,13 @@
 # HolyPay
 
-[Открыть интерфейс](https://holypay.onrender.com/) · [Сервер](https://supabase.com/dashboard/project/xyhekxvokqpkaorjnylp/functions) · [Статус публикации](https://github.com/steaqel-dot/HolyPay/actions)
+[Открыть интерфейс](https://holypay-web.onrender.com/) · [Сервер](https://supabase.com/dashboard/project/xyhekxvokqpkaorjnylp/functions) · [Статус публикации](https://github.com/steaqel-dot/HolyPay/actions)
 
 Независимое Telegram Mini App для согласования обмена коллекционными подарками. Страница в обычном браузере показывает интерфейс. Для доступа к профилю, хранилищу и сделкам нужен запуск из Telegram.
 
 ## Первый запуск с телефона
 
 1. В [@BotFather](https://t.me/BotFather) отправь `/mybots`, выбери своего бота и открой **API Token**. Сохрани токен в [Supabase → Edge Functions → Secrets](https://supabase.com/dashboard/project/xyhekxvokqpkaorjnylp/functions/secrets) под именем `TELEGRAM_BOT_TOKEN`. Не отправляй его в переписку, в URL или в GitHub.
-2. В [@BotFather](https://t.me/BotFather) отправь `/setmenubutton`, выбери того же бота. Для адреса укажи `https://steaqel-dot.github.io/HolyPay/`, для текста кнопки — **Открыть**.
+2. В [@BotFather](https://t.me/BotFather) отправь `/setmenubutton`, выбери того же бота. Для адреса укажи `https://holypay-web.onrender.com/`, для текста кнопки — **Открыть**.
 3. Зайди в чат со своим ботом и нажми **Открыть** слева от поля ввода. В разделе **Профиль** коснись строки **Telegram ID**, чтобы скопировать свой числовой идентификатор. В том же разделе Secrets добавь `HOLYPAY_ADMIN_ID` со своим ID без пробелов и @. Если ID уже известен, оба секрета можно добавить сразу.
 4. Закрой Mini App и открой его снова. Нажми **Профиль → Админ-панель → Меню бота → Подтвердить**. Это проверит кнопку и подключит команды `/start`, `/help` и `/id`. Для команд используется webhook. У бота с другим webhook адрес сохранится, но для приглашений тогда используй код. Для бота с работающим long polling сначала согласуй переход на webhook, иначе опрос прервётся.
 
@@ -39,7 +39,7 @@
 
 ## Разработка
 
-- `docs/` содержит HTML, CSS, JavaScript, локальные изображения и шрифты. Render публикует только `docs/` из `main` на `https://holypay.onrender.com/`. Сервер разрешает этот адрес и домен меню бота. Тестовая статическая публикация — корень ветки `gh-pages`. При обновлении перенеси туда содержимое `docs/` без серверного кода. Ветка `main` хранит все исходники. Для коммерческой эксплуатации понадобится подходящий отдельный HTTPS-хостинг. При смене домена задай `HOLYPAY_APP_URL` в Secrets, обнови адрес кнопки и повтори настройку меню.
+- `docs/` содержит HTML, CSS, JavaScript, локальные изображения и шрифты. Основной сайт `https://holypay-web.onrender.com/` работает на Render Web Service из ветки `main`. Команда запуска `node web.mjs`, проверка готовности `/healthz`. Процесс выдаёт файлы из `docs/`, подставляя адрес текущего сервиса в ссылки TON Connect. На `https://holypay.onrender.com/` доступна статическая копия. Бэкенд также принимает запросы с прежнего адреса на GitHub Pages. При смене домена задай `HOLYPAY_APP_URL` в Secrets, обнови адрес кнопки и повтори настройку меню.
 - `supabase/migrations/` содержит миграции в порядке применения. В текущем проекте они уже установлены. `supabase/functions/holypay/` содержит обработчик и проверку Telegram. При смене проекта также обнови адрес `endpoint` в `docs/app.js` и `connect-src` в `docs/index.html`.
 - Для локальных тестов используй Node.js 22+ и `node --test tests/*.test.mjs` из корня. Тесты используют локальные ответы без обращения к Telegram. Проверка `tests/database.sql` выполняется одной транзакцией с `rollback` в тестовой базе с установленными миграциями.
 - Состояние сервера можно посмотреть [по этому адресу](https://xyhekxvokqpkaorjnylp.supabase.co/functions/v1/holypay). Значение `ready` показывает наличие настройки токена. Само по себе оно не подтверждает, что бот отвечает.
