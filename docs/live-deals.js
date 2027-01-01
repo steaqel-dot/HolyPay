@@ -1,4 +1,4 @@
-// Live fake deals — blue start button + even modal
+// Live fake deals — native style button + clean alignment
 const intervalMs = 60000;
 let nextFeedAt = Date.now() + intervalMs;
 let sampleID = 0;
@@ -18,7 +18,7 @@ const tonPrices = {
   'Flying Broom': 28, 'Gem Signet': 55, 'Heart Locket': 38,
   'Ionic Dryer': 22, 'Jelly Bunny': 35, 'Loot Bag': 48,
   'Low Rider': 95, 'Magic Potion': 31, 'Swiss Watch': 140,
-  'Toy Bear': 18, 'Lol Pop': 26
+  'Toy Bear': 18, 'Lol Pop': 26, 'Perfume Bottle': 44, 'Precious Peach': 36
 };
 
 function artFor(slug){
@@ -77,14 +77,14 @@ function showDealCard(d) {
   const leftJ = artFor(d.left.key);
   const rightJ = d.right.money ? moneyIcon(d.right.sign) : artFor(d.right.key);
   const approx = d.right.money ? `≈ ${d.left.ton} TON` : `≈ ${d.left.ton} ↔ ${d.right.ton} TON`;
-  const body = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 18px">
-    <div style="flex:1;text-align:center">${leftJ}<div style="margin-top:8px;font-weight:650;font-size:15px;line-height:1.2">${d.left.name}</div><div style="opacity:.5;font-size:13px;margin-top:2px">${d.left.sub}</div></div>
-    <div style="font-size:22px;opacity:.35;padding-bottom:18px">↔</div>
-    <div style="flex:1;text-align:center">${rightJ}<div style="margin-top:8px;font-weight:650;font-size:15px;line-height:1.2">${d.right.name}</div><div style="opacity:.5;font-size:13px;margin-top:2px">${d.right.sub}</div></div>
+  const body = `<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 0 20px;text-align:center">
+    <div>${leftJ}<div style="margin-top:8px;font-weight:650;font-size:15px;line-height:1.15">${d.left.name}</div><div style="opacity:.5;font-size:13px;margin-top:3px">${d.left.sub}</div></div>
+    <div style="font-size:20px;opacity:.35">↔</div>
+    <div>${rightJ}<div style="margin-top:8px;font-weight:650;font-size:15px;line-height:1.15">${d.right.name}</div><div style="opacity:.5;font-size:13px;margin-top:3px">${d.right.sub}</div></div>
   </div>
-  <div style="background:#f5f5f7;border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:13.5px;color:#555;text-align:center">Сделка закрыта · ${relativeAge(d.stamp)}<br>${approx}</div>
-  <button type="button" data-do="create" style="display:block;width:100%;background:#4384d0;color:#fff;border:none;border-radius:12px;padding:13px;font-weight:600;font-size:15.5px;margin-bottom:8px">Начать сделку</button>
-  <button class="text" data-do="close" style="width:100%;text-align:center">Закрыть</button>`;
+  <div style="background:#f5f5f7;border-radius:12px;padding:11px 14px;margin-bottom:16px;font-size:13.5px;color:#555;text-align:center;line-height:1.45">Сделка закрыта · ${relativeAge(d.stamp)}<br>${approx}</div>
+  <div class="actions">${typeof btn==='function'?btn('create','Начать сделку','swap'):'<button class="btn" data-do="create">Начать сделку</button>'}</div>
+  <button class="text" data-do="close" style="width:100%;text-align:center;margin-top:6px">Закрыть</button>`;
   if (typeof modal === 'function') modal('Обмен', body, d.ref);
 }
 function exchangeLine(d) {
