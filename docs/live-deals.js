@@ -1,4 +1,4 @@
-// Live fake deals — original art + dark bg currency
+// Live fake deals — 3x price for black bg gifts
 const intervalMs = 60000;
 let nextFeedAt = Date.now() + intervalMs;
 let sampleID = 0;
@@ -17,7 +17,8 @@ const tonPrices = {
   'Astral Shard': 85, 'Bunny Muffin': 42, 'Diamond Ring': 120,
   'Flying Broom': 28, 'Gem Signet': 55, 'Heart Locket': 38,
   'Ionic Dryer': 22, 'Jelly Bunny': 35, 'Loot Bag': 48,
-  'Low Rider': 95, 'Magic Potion': 31, 'Swiss Watch': 140, 'Toy Bear': 18
+  'Low Rider': 95, 'Magic Potion': 31, 'Swiss Watch': 140,
+  'Toy Bear': 18, 'Lol Pop': 26
 };
 
 function artFor(slug){
@@ -27,13 +28,17 @@ function artFor(slug){
   return i === -1 ? '' : '<i class="jewel"><i class="art nft c'+i+'"></i></i>';
 }
 function moneyIcon(sign){
-  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:14px;background:#1c1c1e;color:#fff;font-weight:700;font-size:20px;box-shadow:inset 0 0 0 1px #2a2a2c">${sign}</span>`;
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:14px;background:#f0f0f3;font-weight:700;font-size:20px">${sign}</span>`;
 }
-function giftTon(name){ return tonPrices[name] || 40; }
+function giftTon(item){
+  const base = tonPrices[item.name] || 40;
+  return item.bg === 'Black' ? Math.round(base * 3) : base;
+}
 function makeSample(left, right, stamp) {
+  const leftTon = giftTon(left);
   return {
-    left: { name: left.name, sub: '#' + left.slug.split('-').pop(), key: left.slug, ton: giftTon(left.name) },
-    right: right.money ? right : { name: right.name, sub: '#' + right.slug.split('-').pop(), key: right.slug, ton: giftTon(right.name) },
+    left: { name: left.name, sub: '#' + left.slug.split('-').pop(), key: left.slug, ton: leftTon },
+    right: right.money ? right : { name: right.name, sub: '#' + right.slug.split('-').pop(), key: right.slug, ton: giftTon(right) },
     stamp,
     ref: 'info-' + (++sampleID)
   };
@@ -49,7 +54,7 @@ function nextSample(stamp) {
   const left = pool[Math.floor(Math.random() * pool.length)];
   const useCash = Math.random() > 0.36;
   let right;
-  if (useCash) right = cashSide(giftTon(left.name));
+  if (useCash) right = cashSide(giftTon(left));
   else {
     let r; do { r = pool[Math.floor(Math.random() * pool.length)]; } while (r.slug === left.slug && pool.length > 1);
     right = r;
