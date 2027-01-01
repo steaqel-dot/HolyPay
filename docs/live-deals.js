@@ -1,4 +1,4 @@
-// Live fake deals — images strictly match names
+// Live fake deals with clickable cards
 const intervalMs = 60000;
 let nextFeedAt = Date.now() + intervalMs;
 let sampleID = 0;
@@ -49,12 +49,25 @@ function relativeAge(stamp) {
   if (m <= 0) return 'только что';
   return m + ' мин назад';
 }
+function showDealCard(d) {
+  const leftJ = artFor(d.left.key);
+  const rightJ = d.right.money ? (typeof ic==='function'?ic('vault',28):'') : artFor(d.right.key);
+  const body = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 16px">
+    <div style="text-align:center;flex:1">${leftJ}<div style="margin-top:6px;font-weight:600">${d.left.name}</div><small>${d.left.sub}</small></div>
+    <div style="font-size:22px;opacity:.6">↔</div>
+    <div style="text-align:center;flex:1">${rightJ}<div style="margin-top:6px;font-weight:600">${d.right.name}</div><small>${d.right.sub}</small></div>
+  </div>
+  <p style="margin:0 0 12px;color:#666">Сделка закрыта · ${relativeAge(d.stamp)}</p>
+  <button class="text" data-do="close">Закрыть</button>`;
+  if (typeof modal === 'function') modal('Обмен', body, d.ref);
+  else alert(d.left.name + ' ↔ ' + d.right.name);
+}
 function exchangeLine(d) {
   const leftJewel = artFor(d.left.key);
   const rightJewel = d.right.money
     ? (typeof ic === 'function' ? ic('vault',22) : '')
     : artFor(d.right.key);
-  return `<button class="exchangeLine" data-do="${d.ref}">
+  return `<button class="exchangeLine" data-do="${d.ref}" data-deal="${d.ref}">
     <span class="assetSide">${leftJewel}<span class="assetTitle"><strong>${d.left.name}</strong><small>${d.left.sub}</small></span></span>
     <span class="xMid">↔<small>${relativeAge(d.stamp)}</small></span>
     <span class="assetSide">${rightJewel}<span class="assetTitle"><strong>${d.right.name}</strong><small>${d.right.sub}</small></span></span>
@@ -69,6 +82,12 @@ function renderLiveDeals() {
   const title = (typeof state !== 'undefined' && state.me) ? 'Последние сделки' : 'С чего начать';
   el.innerHTML = (typeof section === 'function' ? section(title,'') : `<h2>${title}</h2>`) +
     `<div class="recentFeed">${exampleDeals.map(exchangeLine).join('')}</div>`;
+  el.querySelectorAll('[data-deal]').forEach(btn => {
+    btn.onclick = () => {
+      const d = exampleDeals.find(x => x.ref === btn.dataset.deal);
+      if (d) showDealCard(d);
+    };
+  });
 }
 
 setInterval(() => {
