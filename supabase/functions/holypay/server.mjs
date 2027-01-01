@@ -1,3 +1,5 @@
+import banner from './welcome.mjs'
+let cachedAnimation
 import {authenticate,secretForHook,isId,Fault,dispatch} from './core.mjs'
 const env=k=>Deno.env.get(k)?.trim()||''
 const renderApp='https://holypay-web.onrender.com'
@@ -26,9 +28,10 @@ async function bot(method,data={}){
  if(!token)throw new Fault('not_configured')
  try{
   const res=await fetch('https://api.telegram.org/bot'+token+'/'+method,{
-   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(8000),redirect:'error'
+   method:'POST',...(data instanceof FormData?{body:data}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),signal:AbortSignal.timeout(8000),redirect:'error'
   })
   const json=await res.json()
+  if(method==='sendAnimation'&&json.error_code===400)throw new Fault('animation_rejected')
   if(method==='sendPhoto'&&json.error_code===400)throw new Fault('photo_rejected')
   if(!res.ok||!json.ok)throw Error()
   return json.result
@@ -103,6 +106,23 @@ async function onUpdate(update){
  const invite=cmd[1]?.startsWith('swap_')?cmd[1].slice(5):null
  if(cmd[0]==='/start'){
   const message={chat_id:m.chat.id,parse_mode:'HTML',reply_markup:appButton(invite,'🔵 Открыть FunPay')}
+  try{
+   const data={...message,caption:welcome}
+   if(cachedAnimation){
+    await bot('sendAnimation',{...data,animation:cachedAnimation})
+   }else{
+    const form=new FormData()
+    for(const [key,value] of Object.entries(data))form.set(key,typeof value==='object'?JSON.stringify(value):String(value))
+    const bytes=Uint8Array.from(atob(banner),c=>c.charCodeAt(0))
+    form.set('animation',new Blob([bytes],{type:'video/mp4'}),'FunPay-Pop.mp4')
+    const result=await bot('sendAnimation',form)
+    cachedAnimation=result?.animation?.file_id
+   }
+   return
+  }catch(e){
+   if(e.message!=='animation_rejected')throw e
+   cachedAnimation=undefined
+  }
   const photo=env('HOLYPAY_WELCOME_PHOTO')
   if(photo){
    try{
