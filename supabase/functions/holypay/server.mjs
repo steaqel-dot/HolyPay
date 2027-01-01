@@ -8,7 +8,10 @@ const webOrigins=new Set([renderApp,'https://holypay.onrender.com','https://stea
 const hookUrl=()=>env('SUPABASE_URL')+'/functions/v1/holypay/hook'
 const helpText='HolyPay · обмен подарками между участниками. Сервис не принимает подарки на хранение и не выступает гарантом.'
 const welcome=`👋 <b>Добро пожаловать в FunPay!</b>
-Выбери подарок и предложи обмен.`
+
+🎁 Выбери подарок из своей коллекции и предложи обмен в Telegram.
+
+🤝 Следи за статусом сделок и просматривай историю обменов.`
 const events={
  proposed:'Получено предложение обмена.',agreed:'Условия обмена согласованы.',cancelled:'Сделка отменена.',
  verified:'Telegram показывает обоих новых владельцев.',disputed:'Обмен требует проверки.',moderated:'Разбор закрыт. Резерв в HolyPay снят.'
