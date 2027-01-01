@@ -49,11 +49,30 @@ async function getBot(){
  }
  return botUser
 }
-function appButton(id,label='Открыть FunPay'){
+function launchUrl(id){
  const url=new URL(webRoot())
  url.searchParams.set('v','6eee4b0')
  if(isId(id))url.searchParams.set('invite',id)
- return {inline_keyboard:[[{text:label,web_app:{url:url.href}}]]}
+ return url.href
+}
+function appButton(id,label='Открыть FunPay'){
+ return {inline_keyboard:[[{text:label,web_app:{url:launchUrl(id)}}]]}
+}
+const checkedMenus=new Map()
+async function refreshChatMenu(chat_id){
+ const current=await bot('getChatMenuButton',{chat_id})
+ if(current.type==='commands')return
+ const url=launchUrl()
+ const active=current.type==='default'?await bot('getChatMenuButton'):current
+ if(active.type==='web_app'&&active.web_app?.url===url&&!/holypay/i.test(active.text))return
+ await bot('setChatMenuButton',{chat_id,menu_button:{type:'web_app',text:'Открыть',web_app:{url}}})
+}
+function scheduleMenuCheck(chat_id,force=false){
+ if(!globalThis.EdgeRuntime?.waitUntil||!Number.isSafeInteger(chat_id)||chat_id<=0)return
+ if(!force&&Date.now()<(checkedMenus.get(chat_id)||0))return
+ if(checkedMenus.size>=1024)checkedMenus.delete(checkedMenus.keys().next().value)
+ checkedMenus.set(chat_id,Date.now()+3600000)
+ globalThis.EdgeRuntime.waitUntil(refreshChatMenu(chat_id).catch(()=>console.warn('FunPay menu refresh failed')))
 }
 export async function configureBot(api,url,hook,hookSecret){
  if(new URL(url).protocol!=='https:')throw new Fault('bad_url')
@@ -99,6 +118,7 @@ async function onUpdate(update){
  if(!['/start','/help','/id'].includes(cmd[0]))return
  const invite=cmd[1]?.startsWith('swap_')?cmd[1].slice(5):null
  if(cmd[0]==='/start'){
+  scheduleMenuCheck(m.chat.id,true)
   const message={chat_id:m.chat.id,parse_mode:'HTML',reply_markup:appButton(invite,'🔵 Открыть FunPay')}
   try{
    const data={...message,caption:welcome}
@@ -173,9 +193,10 @@ export async function handler(request){
   if(input.op==='install'){
    if(!user.is_admin)return reply({error:'forbidden'},403)
    await rpc('gate',{})
-   return reply(await configureBot(bot,app.href,hookUrl(),await secretForHook(env('TELEGRAM_BOT_TOKEN'))))
+   return reply(await configureBot(bot,launchUrl(),hookUrl(),await secretForHook(env('TELEGRAM_BOT_TOKEN'))))
   }
   const result=await dispatch(input,user,rpc,bot)
+  if(input.op==='state'&&result.me)scheduleMenuCheck(Number(user.uid))
   await notify(result)
   if(result.me)result.bot=await getBot().catch(()=>null)
   return reply(result)
