@@ -1,13 +1,19 @@
-// Live fake deals for FunPay mini app
+// Live fake deals — images strictly match names
 const intervalMs = 60000;
 let nextFeedAt = Date.now() + intervalMs;
 let sampleID = 0;
 const exampleDeals = [];
 
+function artFor(slug){
+  if (typeof jewel === 'function') return jewel(slug);
+  if (typeof inventoryArt === 'undefined') return '';
+  const i = inventoryArt.findIndex(g => g.slug === slug);
+  return i === -1 ? '' : '<i class="jewel"><i class="art nft c'+i+'"></i></i>';
+}
 function makeSample(left, right, stamp) {
   return {
-    left: { name: left.name, sub: '#' + (left.slug.split('-').pop()), key: left.slug },
-    right: right.money ? right : { name: right.name, sub: '#' + (right.slug.split('-').pop()), key: right.slug },
+    left: { name: left.name, sub: '#' + left.slug.split('-').pop(), key: left.slug },
+    right: right.money ? right : { name: right.name, sub: '#' + right.slug.split('-').pop(), key: right.slug },
     stamp,
     ref: 'info-' + (++sampleID)
   };
@@ -20,10 +26,10 @@ function nextSample(stamp) {
   const pool = (typeof inventoryArt !== 'undefined' ? inventoryArt : []);
   if (!pool.length) return;
   const left = pool[Math.floor(Math.random() * pool.length)];
-  const useCash = Math.random() > 0.42;
+  const useCash = Math.random() > 0.4;
   let right;
   if (useCash) {
-    right = cashSide(Math.floor(Math.random() * 6), Math.floor(Math.random() * 8500 + 180));
+    right = cashSide(Math.floor(Math.random() * 6), Math.floor(Math.random() * 9000 + 200));
   } else {
     let r;
     do { r = pool[Math.floor(Math.random() * pool.length)]; } while (r.slug === left.slug && pool.length > 1);
@@ -44,10 +50,10 @@ function relativeAge(stamp) {
   return m + ' мин назад';
 }
 function exchangeLine(d) {
-  const leftJewel = typeof jewel === 'function' ? jewel(d.left.key) : '';
+  const leftJewel = artFor(d.left.key);
   const rightJewel = d.right.money
     ? (typeof ic === 'function' ? ic('vault',22) : '')
-    : (typeof jewel === 'function' ? jewel(d.right.key) : '');
+    : artFor(d.right.key);
   return `<button class="exchangeLine" data-do="${d.ref}">
     <span class="assetSide">${leftJewel}<span class="assetTitle"><strong>${d.left.name}</strong><small>${d.left.sub}</small></span></span>
     <span class="xMid">↔<small>${relativeAge(d.stamp)}</small></span>
