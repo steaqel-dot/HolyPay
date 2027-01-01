@@ -107,7 +107,7 @@ async function onUpdate(update){
     const form=new FormData()
     for(const [key,value] of Object.entries(data))form.set(key,typeof value==='object'?JSON.stringify(value):String(value))
     const bytes=Uint8Array.from(atob(banner),c=>c.charCodeAt(0))
-    form.set('animation',new Blob([bytes],{type:'video/mp4'}),'FunPay-Pop.mp4')
+    form.set('animation',new Blob([bytes],{type:'video/mp4'}),'FunPay-Premiere.mp4')
     const result=await bot('sendAnimation',form)
     cachedAnimation=result?.animation?.file_id
    }
