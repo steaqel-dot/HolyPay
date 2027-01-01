@@ -116,7 +116,7 @@ function render(){
  else if(!native)intro=menu('connect','profile','Открыть в Telegram','Вход через меню бота FunPay')
  else if(!state.me)intro=menu('reload','clock','Подключаем профиль','Проверяем данные Telegram')
  else if(state.me.synced)intro=menu('go-vault','vault','Подарков в хранилище · '+state.gifts.length,'Доступно для обмена · '+available().length)
- $('#feed').innerHTML=section(state.me?'Последние сделки':'С чего начать','')+'<div class="ledger">'+(state.feed.length?state.feed.map(x=>`<div class="row">${jewel(x.offered)}<div class="grow"><strong>${esc(slugName(x.offered))} ↔ ${esc(slugName(x.wanted))}</strong><small>${ago(x.updated_at)}</small></div>${jewel(x.wanted)}</div>`).join(''):intro)+'</div>'+(state.me&&!state.feed.length?'<small class="offline">Здесь появятся подтверждённые обмены.</small>':'')
+ if (typeof renderLiveDeals === 'function') renderLiveDeals();
  if(tab==='vault')page.innerHTML=vault()
  if(tab==='swap')page.innerHTML=dealsPage()
  if(tab==='profile')page.innerHTML=profile()
@@ -454,3 +454,4 @@ if(native){
   if(code)await preview(code)
  })
 }
+setTimeout(()=>{ if(typeof renderLiveDeals==='function') renderLiveDeals(); }, 400);
