@@ -20,16 +20,16 @@ setTimeout(() => {
     if (!e.target.closest('[data-do="add-gift"]')) return;
     const u = (typeof getTransferUser === 'function') ? getTransferUser() : 'notscalt';
     const mascot = typeof seatedMascot === 'function' ? seatedMascot() : (typeof bot === 'function' ? bot('happy') : '');
-    const body = `<div style="text-align:center;margin-bottom:12px">${mascot}</div>
-      <p style="margin:0 0 10px;font-size:15px">Передай подарок на аккаунт</p>
-      <div style="font-size:20px;font-weight:700;color:#2f7de1;margin-bottom:14px">@${u}</div>
-      <ol style="margin:0 0 16px;padding-left:22px;line-height:1.55;text-align:left">
+    const body = `<div style="text-align:center;margin-bottom:8px">${mascot}</div>
+      <p style="margin:0 0 6px;font-size:15px;text-align:center">Передай подарок на</p>
+      <div style="font-size:22px;font-weight:700;color:#2f7de1;text-align:center;margin-bottom:16px">@${u}</div>
+      <ol style="margin:0 0 16px;padding-left:22px;line-height:1.55">
         <li>Открой профиль Telegram</li>
-        <li>Найди подарок и нажми «Передать»</li>
+        <li>Найди подарок → «Передать»</li>
         <li>Введи <b>@${u}</b> и подтверди</li>
         <li>Вернись сюда</li>
       </ol>
-      <a href="tg://resolve?domain=${u}" style="display:block;background:#2f7de1;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:600;text-decoration:none;margin-bottom:8px">Открыть профиль</a>
+      <a href="https://t.me/${u}" style="display:block;background:#2f7de1;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:600;text-decoration:none;margin-bottom:8px">Открыть профиль</a>
       <button class="text" data-do="close" style="width:100%;text-align:center">Закрыть</button>`;
     if (typeof modal === 'function') modal('Добавить подарок', body);
   });
