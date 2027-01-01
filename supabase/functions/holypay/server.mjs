@@ -4,7 +4,20 @@ const renderApp='https://holypay-web.onrender.com'
 const webRoot=()=>env('HOLYPAY_APP_URL')||renderApp+'/'
 const webOrigins=new Set([renderApp,'https://holypay.onrender.com','https://steaqel-dot.github.io'])
 const hookUrl=()=>env('SUPABASE_URL')+'/functions/v1/holypay/hook'
-const welcome='HolyPay · обмен подарками между участниками. Сервис не принимает подарки на хранение и не выступает гарантом.'
+const helpText='HolyPay · обмен подарками между участниками. Сервис не принимает подарки на хранение и не выступает гарантом.'
+const welcome=`👋 <b>Добро пожаловать в FunPay!</b>
+<i>Независимый проект HolyPay. Бот не связан с площадкой FunPay.com.</i>
+
+Место, где коллекционные подарки Telegram находят новых владельцев.
+
+🎁 Обменивайся NFT-подарками
+🤝 Создавай сделки за несколько секунд
+💎 Управляй своей коллекцией
+📊 Отслеживай историю обменов
+
+Всё необходимое для обмена — в одном приложении.
+
+<b>Начни с первого обмена уже сейчас.</b>`
 const events={
  proposed:'Получено предложение обмена.',agreed:'Условия обмена согласованы.',cancelled:'Сделка отменена.',
  verified:'Telegram показывает обоих новых владельцев.',disputed:'Обмен требует проверки.',moderated:'Разбор закрыт. Резерв в HolyPay снят.'
@@ -17,9 +30,20 @@ async function bot(method,data={}){
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(8000),redirect:'error'
   })
   const json=await res.json()
+  if(method==='sendPhoto'&&json.error_code===400)throw new Fault('photo_rejected')
   if(!res.ok||!json.ok)throw Error()
   return json.result
- }catch{throw new Fault('telegram')}
+ }catch(e){if(e instanceof Fault)throw e;throw new Fault('telegram')}
+}
+// Report only whether Telegram is routing commands here. Never log webhook URLs.
+let hookCheck
+function checkHook(){
+ if(!hookCheck)hookCheck=bot('getWebhookInfo').then(info=>{
+  const status=!info.url?'unset':info.url!==hookUrl()?'other':
+   info.allowed_updates?.length&&!info.allowed_updates.includes('message')?'messages_disabled':'connected'
+  console.info('HolyPay webhook: '+status)
+ }).catch(()=>console.warn('HolyPay webhook: unavailable'))
+ return hookCheck
 }
 let botUser='', botRefresh=0
 async function getBot(){
@@ -30,10 +54,10 @@ async function getBot(){
  }
  return botUser
 }
-function appButton(id){
+function appButton(id,label='Открыть HolyPay'){
  const url=new URL(webRoot())
  if(isId(id))url.searchParams.set('invite',id)
- return {inline_keyboard:[[{text:'Открыть HolyPay',web_app:{url:url.href}}]]}
+ return {inline_keyboard:[[{text:label,web_app:{url:url.href}}]]}
 }
 export async function configureBot(api,url,hook,hookSecret){
  if(new URL(url).protocol!=='https:')throw new Fault('bad_url')
@@ -77,8 +101,22 @@ async function onUpdate(update){
  if(m?.chat?.type!=='private'||m.chat.id!==m.from?.id||!Number.isSafeInteger(m.chat.id)||m.from.is_bot)return
  const cmd=m.text?.split(/\s+/)||[]
  if(!['/start','/help','/id'].includes(cmd[0]))return
- const text=cmd[0]==='/id'?'Твой Telegram ID: '+m.chat.id:welcome
  const invite=cmd[1]?.startsWith('swap_')?cmd[1].slice(5):null
+ if(cmd[0]==='/start'){
+  const message={chat_id:m.chat.id,parse_mode:'HTML',reply_markup:appButton(invite,'🔵 Открыть FunPay')}
+  const photo=env('HOLYPAY_WELCOME_PHOTO')
+  if(photo){
+   try{
+    await bot('sendPhoto',{...message,photo,caption:welcome})
+    return
+   }catch(e){
+    if(e.message!=='photo_rejected')throw e
+   }
+  }
+  await bot('sendMessage',{...message,text:welcome,link_preview_options:{is_disabled:true}})
+  return
+ }
+ const text=cmd[0]==='/id'?'Твой Telegram ID: '+m.chat.id:helpText
  await bot('sendMessage',{chat_id:m.chat.id,text,reply_markup:appButton(invite)})
 }
 async function notify(result){
@@ -98,6 +136,9 @@ export async function handler(request){
  if(request.method==='GET'){
   const ready=Boolean(env('TELEGRAM_BOT_TOKEN'))
   const username=ready&&url.searchParams.get('public')==='bot'?await getBot().catch(()=>null):null
+  if(ready&&url.searchParams.get('public')==='bot'){
+   if(globalThis.EdgeRuntime?.waitUntil)globalThis.EdgeRuntime.waitUntil(checkHook())
+  }
   return reply({name:'HolyPay',ready,bot:username||null,version:3})
  }
  if(request.method!=='POST')return reply({error:'invalid'},405)
