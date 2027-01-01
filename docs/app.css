@@ -2,9 +2,8 @@
 article{height:var(--app-height,100dvh);margin-left:var(--tg-left,0px);margin-right:var(--tg-right,0px)}
 body{background:#f3f3f5}
 article{background:white}
-.brand{letter-spacing:-.072em;font-size:1.63rem;font-weight:800;gap:6px}
-.brand>i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--accent);color:#fff}
-.brand>i svg{width:18px;height:18px}
+.brand{flex-shrink:0}
+.brand>svg{display:block;max-height:44px;stroke:none}
 .word p{font-size:.9rem}
 #displayNick{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #badgeTop{margin:10px 0 0;color:#445575;font-size:14px}
