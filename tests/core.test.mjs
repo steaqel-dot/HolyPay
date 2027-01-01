@@ -130,7 +130,7 @@ test('Signed requests bind RPC identity to Telegram, hide the outbox and respect
    return Response.json({me:{id:42},outbox:[]})
   }
   assert.equal(url.host,'api.telegram.org')
-  const values={getMe:{username:'ExampleTestBot'},getWebhookInfo:{url:''},getChatMenuButton:{type:'web_app',web_app:{url:env.HOLYPAY_APP_URL+'?v=6eee4b0'}},
+  const values={getMe:{username:'ExampleTestBot'},getWebhookInfo:{url:''},getChatMenuButton:{type:'web_app',web_app:{url:env.HOLYPAY_APP_URL+'?v=416a340'}},
    getUserGifts:{gifts:[{type:'unique',gift:{name:body.user_id===42?'Gift-2':'Gift-1'}}]}}
   return Response.json({ok:true,result:values[method]??true})
  }
@@ -145,13 +145,13 @@ test('Signed requests bind RPC identity to Telegram, hide the outbox and respect
   assert.equal(seen.find(x=>x.method==='sendMessage').body.chat_id,91)
   const setup=await (await call('install',{url:'https://ignored.example.test/'})).json()
   assert.equal(setup.hook,'connected')
-  assert.equal(seen.find(x=>x.method==='setChatMenuButton').body.menu_button.web_app.url,env.HOLYPAY_APP_URL+'?v=6eee4b0')
+  assert.equal(seen.find(x=>x.method==='setChatMenuButton').body.menu_button.web_app.url,env.HOLYPAY_APP_URL+'?v=416a340')
   const hook=seen.find(x=>x.method==='setWebhook').body
   assert.equal(hook.url,env.SUPABASE_URL+'/functions/v1/holypay/hook')
   const resp=await handler(new Request(hook.url,{method:'POST',headers:{'Content-Type':'application/json',
     'X-Telegram-Bot-Api-Secret-Token':hook.secret_token},body:JSON.stringify({message:{chat:{type:'private',id:91},from:{id:91},text:'/start swap_'+id}})}))
   assert.equal(resp.status,200)
-  assert.equal(seen.at(-1).body.reply_markup.inline_keyboard[0][0].web_app.url,env.HOLYPAY_APP_URL+'?v=6eee4b0&invite='+id)
+  assert.equal(seen.at(-1).body.reply_markup.inline_keyboard[0][0].web_app.url,env.HOLYPAY_APP_URL+'?v=416a340&invite='+id)
  }finally{globalThis.fetch=originalFetch;delete globalThis.Deno}
 })
 test('Additional administrator comes only from signed Telegram identity and private grants', async()=>{
@@ -195,8 +195,9 @@ test('Additional administrator comes only from signed Telegram identity and priv
 test('FunPay branding and versioned assets are present on launch',()=>{
  const html=readFileSync('docs/index.html','utf8')
  assert.match(html,/<title>FunPay/)
- for(const asset of ['app.js','app.css','ton-wallet.js'])assert.ok(html.includes(asset+'?v=6eee4b0'))
+ for(const asset of ['app.js','app.css','ton-wallet.js'])assert.ok(html.includes(asset+'?v=416a340'))
  const app=readFileSync('docs/app.js','utf8')
  assert.match(app,/aria-label="FunPay, главная"><svg/)
  assert.doesNotMatch(html+app,/HolyPay/)
 })
+

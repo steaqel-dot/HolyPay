@@ -51,7 +51,8 @@ async function getBot(){
 }
 function launchUrl(id){
  const url=new URL(webRoot())
- url.searchParams.set('v','6eee4b0')
+ url.searchParams.delete('invite')
+ url.searchParams.set('v','416a340')
  if(isId(id))url.searchParams.set('invite',id)
  return url.href
 }
@@ -59,20 +60,43 @@ function appButton(id,label='Открыть FunPay'){
  return {inline_keyboard:[[{text:label,web_app:{url:launchUrl(id)}}]]}
 }
 const checkedMenus=new Map()
-async function refreshChatMenu(chat_id){
- const current=await bot('getChatMenuButton',{chat_id})
- if(current.type==='commands')return
+const menuMatches=(button,url)=>button?.type==='web_app'&&button.web_app?.url===url&&button.text==='Открыть'
+let defaultCheck
+async function refreshDefaultMenu(){
  const url=launchUrl()
- const active=current.type==='default'?await bot('getChatMenuButton'):current
- if(active.type==='web_app'&&active.web_app?.url===url&&!/holypay/i.test(active.text))return
- await bot('setChatMenuButton',{chat_id,menu_button:{type:'web_app',text:'Открыть',web_app:{url}}})
+ const before=await bot('getChatMenuButton')
+ if(!menuMatches(before,url)){
+  await bot('setChatMenuButton',{menu_button:{type:'web_app',text:'Открыть',web_app:{url}}})
+  if(!menuMatches(await bot('getChatMenuButton'),url))throw new Fault('telegram')
+ }
+ console.info('FunPay default menu verified 416a340')
+ return true
+}
+function ensureDefaultMenu(){
+ if(!defaultCheck)defaultCheck=refreshDefaultMenu().catch(()=>{
+  defaultCheck=null
+  console.warn('FunPay default menu sync failed')
+  return false
+ })
+ return defaultCheck
+}
+async function refreshChatMenu(chat_id){
+ const synced=await ensureDefaultMenu()
+ const current=await bot('getChatMenuButton',{chat_id})
+ if(current.type==='commands'||(synced&&current.type==='default'))return
+ if(menuMatches(current,launchUrl()))return
+ // Inherit future updates instead of pinning an obsolete web_app URL.
+ const menu_button=synced?{type:'default'}:{type:'web_app',text:'Открыть',web_app:{url:launchUrl()}}
+ await bot('setChatMenuButton',{chat_id,menu_button})
+ const saved=await bot('getChatMenuButton',{chat_id})
+ if(!(synced&&saved.type==='default')&&!menuMatches(saved,launchUrl()))throw new Fault('telegram')
 }
 function scheduleMenuCheck(chat_id,force=false){
  if(!globalThis.EdgeRuntime?.waitUntil||!Number.isSafeInteger(chat_id)||chat_id<=0)return
  if(!force&&Date.now()<(checkedMenus.get(chat_id)||0))return
  if(checkedMenus.size>=1024)checkedMenus.delete(checkedMenus.keys().next().value)
  checkedMenus.set(chat_id,Date.now()+3600000)
- globalThis.EdgeRuntime.waitUntil(refreshChatMenu(chat_id).catch(()=>console.warn('FunPay menu refresh failed')))
+ globalThis.EdgeRuntime.waitUntil(refreshChatMenu(chat_id).catch(()=>{checkedMenus.delete(chat_id);console.warn('FunPay menu refresh failed')}))
 }
 export async function configureBot(api,url,hook,hookSecret){
  if(new URL(url).protocol!=='https:')throw new Fault('bad_url')
@@ -165,6 +189,7 @@ export async function handler(request){
  const headers={'Cache-Control':'no-store','Access-Control-Allow-Origin':allowedOrigin,
   'Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST, OPTIONS, GET','Vary':'Origin','X-Content-Type-Options':'nosniff'}
  const reply=(value,status=200)=>Response.json(value,{headers,status})
+ if(globalThis.EdgeRuntime?.waitUntil&&env('TELEGRAM_BOT_TOKEN'))globalThis.EdgeRuntime.waitUntil(ensureDefaultMenu())
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(request.method==='GET'){
   const ready=Boolean(env('TELEGRAM_BOT_TOKEN'))
@@ -205,3 +230,4 @@ export async function handler(request){
   return reply({error:code},code==='forbidden'?403:code==='rate'?429:code==='unavailable'?503:400)
  }
 }
+

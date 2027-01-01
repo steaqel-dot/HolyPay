@@ -23,6 +23,11 @@ for (const folder of ['', 'assets/']) {
     if (key === 'tonconnect-manifest.json' || key === 'ton-wallet.js') {
       bytes = Buffer.from(bytes.toString().replaceAll(staticOrigin + '/', origin + '/'))
     }
+    // Give each Render release a distinct asset URL even when the Telegram menu is cached.
+    const build=process.env.RENDER_GIT_COMMIT?.slice(0,12)
+    if(key==='index.html' && /^[0-9a-f]{12}$/.test(build||'')){
+      bytes=Buffer.from(bytes.toString().replace(/(\.(?:css|js)\?v=)[a-z0-9]+/g,(_,prefix)=>prefix+build))
+    }
     files.set('/' + key, {type, bytes})
   }
 }
@@ -45,9 +50,17 @@ const server = createServer((req,res) => {
   if (path === '/tonconnect-manifest.json') res.setHeader('Access-Control-Allow-Origin','*')
   res.writeHead(200, {
     'Content-Type':file.type, 'Content-Length':file.bytes.length,
-    'Cache-Control':path.startsWith('/assets/') ? 'public, max-age=3600' : 'no-cache'
+    'Cache-Control':path.startsWith('/assets/') ? 'public, max-age=3600' : 'no-store, max-age=0'
   })
   res.end(req.method === 'HEAD' ? undefined : file.bytes)
 })
 server.listen(Number(process.env.PORT || 10000),'0.0.0.0')
 process.once('SIGTERM', () => server.close())
+
+
+// Check the linked bot service once per Render startup. Never send user or Telegram data.
+if(origin==='https://holypay-web.onrender.com'){
+ fetch('https://xyhekxvokqpkaorjnylp.supabase.co/functions/v1/holypay',{signal:AbortSignal.timeout(15000),redirect:'error'})
+  .then(r=>r.json()).then(v=>console.info('Bot service ready:',v.ready===true))
+  .catch(()=>console.warn('Bot readiness check unavailable'))
+}
