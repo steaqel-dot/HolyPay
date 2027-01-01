@@ -43,7 +43,7 @@ function walletMethod(id){
 function walletHistory(){
  modal('История операций','<div class="walletEmpty">'+ic('clock',32)+'<h3>Операций нет</h3><p>История платежей появится после подключения. Средства не принимаются.</p></div>'+btn('wallet','Способы пополнения','arrow','secondary'))
 }
-const home=`<div class="homescreen">${hero}<div class="walletHome">${walletCard()}</div><div id="pending"></div>
+const home=`<div class="homescreen">${hero}<div id="pending"></div>
 <section class="discovery sales"><div id="feed"></div></section>
 <section class="discovery guide">${section('Гид по обмену','')}
 <div class="shelf guides">${guides.map(([k,a,t,m])=>'<button class="story '+k+'" data-do="'+a+'"><span class="obj"></span><small>'+m+'</small><strong>'+t+'</strong></button>').join('')}</div></section>
@@ -325,7 +325,7 @@ function handleAction(key){
  if(busy)return
  if(op==='home'||op.startsWith('go-'))return go(op==='home'?'home':op.slice(3))
  if(['storage','safety','invites','help'].includes(op))return explain(op)
- if(op==='quick')return modal('Быстрые действия','<div class="quickList">'+menu('sync','vault','Обновить подарки','Из профиля Telegram')+menu('create','swap','Создать сделку','Предложить обмен')+menu('join','scan','По коду','Посмотреть приглашение')+menu('quote-choose','swap','Предложить за валюту','Подготовить условия обмена')+menu('wallet','vault','Баланс','Способы пополнения')+'</div>')
+ if(op==='quick')return modal('Быстрые действия','<div class="quickList">'+menu('sync','vault','Обновить подарки','Из профиля Telegram')+menu('create','swap','Создать сделку','Предложить обмен')+menu('join','scan','По коду','Посмотреть приглашение')+menu('quote-choose','swap','Предложить за валюту','Подготовить условия обмена')+'</div>')
  if(op==='quote-choose')return quoteChoose()
  if(op==='quote-gift')return quoteGift(id)
  if(op==='quote-copy')return copyQuote()
