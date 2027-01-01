@@ -1,4 +1,4 @@
-// Premium add-gift modal
+// Premium add-gift sheet
 setTimeout(() => {
   if (typeof vault === 'function') {
     const origVault = vault;
@@ -16,51 +16,49 @@ setTimeout(() => {
     };
   }
 
-  function giftRow(dir){
-    const arts = (typeof inventoryArt !== 'undefined' ? inventoryArt : []).slice(0,8);
-    const items = arts.map(a => {
-      const i = inventoryArt.findIndex(x=>x.slug===a.slug);
-      return `<i class="art nft c${i}" style="width:42px;height:42px;border-radius:10px;margin:0 6px;opacity:.55"></i>`;
-    }).join('');
-    return `<div style="display:flex;animation:slide${dir} 28s linear infinite;white-space:nowrap">${items}${items}</div>`;
-  }
-
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-do="add-gift"]')) return;
     const u = (typeof getTransferUser === 'function') ? getTransferUser() : 'notscalt';
+    const gifts = (typeof inventoryArt !== 'undefined' ? inventoryArt : []).slice(0,8).map(a => {
+      const i = inventoryArt.findIndex(x => x.slug === a.slug);
+      return `<i class="art nft c${i}" style="width:56px;height:56px;border-radius:14px;margin:0 8px;opacity:.6"></i>`;
+    }).join('');
+
     const body = `
       <style>
-        @keyframes slideL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-        @keyframes slideR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+        @keyframes flow{to{transform:translateX(-50%)}}
+        @keyframes float{50%{transform:translateY(4%)}}
       </style>
-      <div style="position:relative;height:160px;margin:-8px -16px 16px;overflow:hidden;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#eef6ff 0%,#fff 100%)">
-        <div style="position:absolute;inset:0;opacity:.7;filter:blur(1px)">${giftRow('L')}<div style="height:8px"></div>${giftRow('R')}</div>
-        <div style="position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,transparent 12%,transparent 88%,#fff 100%)"></div>
-        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);animation:float 3.2s ease-in-out infinite">${typeof bot==='function'?bot('happy'):''}</div>
+      <div style="position:relative;height:180px;margin:-12px -16px 16px;overflow:hidden;background:radial-gradient(ellipse,#cbe6ff 0,#e8f5ff 46%,#fff 74%)">
+        <div style="position:absolute;inset:-20px;display:flex;flex-direction:column;gap:8px;transform:rotate(-8deg);opacity:.8">
+          <div style="display:flex;animation:flow 40s linear infinite;white-space:nowrap">${gifts}${gifts}</div>
+          <div style="display:flex;animation:flow 50s linear reverse infinite;white-space:nowrap;margin-left:-80px">${gifts}${gifts}</div>
+        </div>
+        <div style="position:absolute;inset:0;background:linear-gradient(#fff,transparent 25% 70%,#fff),radial-gradient(ellipse 50% 90%,#fff 20%,transparent 80%)"></div>
+        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);animation:float 3.5s ease-in-out infinite">${typeof bot==='function'?bot('happy'):''}</div>
       </div>
 
-      <div style="text-align:center;margin-bottom:18px">
-        <div style="font-size:15px;color:#555;margin-bottom:4px">Передай подарок на</div>
-        <div style="font-size:22px;font-weight:700;color:#2f7de1">@${u}</div>
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-size:15px;color:#596e8a;margin-bottom:4px">Передай подарок на</div>
+        <div style="font-size:22px;font-weight:700;color:#1680ff">@${u}</div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px">
-        <div style="display:flex;gap:12px;align-items:flex-start">
-          <div style="width:32px;height:32px;border-radius:10px;background:#e8f1fc;display:flex;align-items:center;justify-content:center;flex-shrink:0">${typeof ic==='function'?ic('profile',18):'1'}</div>
-          <div><div style="font-weight:600;font-size:14.5px">Открой профиль</div><div style="font-size:13px;color:#888;margin-top:1px">В Telegram</div></div>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:20px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:40px;height:40px;border-radius:14px;background:#edf6ff;display:grid;place-items:center;color:#127aff;flex-shrink:0">${typeof ic==='function'?ic('profile',20):'1'}</div>
+          <div><b style="font-size:16px">Открой профиль</b><p style="margin:2px 0 0;color:#60728a;font-size:14px">В Telegram</p></div>
         </div>
-        <div style="display:flex;gap:12px;align-items:flex-start">
-          <div style="width:32px;height:32px;border-radius:10px;background:#e8f1fc;display:flex;align-items:center;justify-content:center;flex-shrink:0">${typeof ic==='function'?ic('swap',18):'2'}</div>
-          <div><div style="font-weight:600;font-size:14.5px">Найди подарок</div><div style="font-size:13px;color:#888;margin-top:1px">И нажми «Передать»</div></div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:40px;height:40px;border-radius:14px;background:#edf6ff;display:grid;place-items:center;color:#127aff;flex-shrink:0">${typeof ic==='function'?ic('swap',20):'2'}</div>
+          <div><b style="font-size:16px">Найди подарок</b><p style="margin:2px 0 0;color:#60728a;font-size:14px">И нажми «Передать»</p></div>
         </div>
-        <div style="display:flex;gap:12px;align-items:flex-start">
-          <div style="width:32px;height:32px;border-radius:10px;background:#e8f1fc;display:flex;align-items:center;justify-content:center;flex-shrink:0">${typeof ic==='function'?ic('check',18):'3'}</div>
-          <div><div style="font-weight:600;font-size:14.5px">Введи @${u}</div><div style="font-size:13px;color:#888;margin-top:1px">И подтверди передачу</div></div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:40px;height:40px;border-radius:14px;background:#edf6ff;display:grid;place-items:center;color:#127aff;flex-shrink:0">${typeof ic==='function'?ic('check',20):'3'}</div>
+          <div><b style="font-size:16px">Введи @${u}</b><p style="margin:2px 0 0;color:#60728a;font-size:14px">И подтверди</p></div>
         </div>
       </div>
 
-      <a href="https://t.me/${u}" style="display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#3d8ae8,#2f7de1);color:#fff;text-align:center;padding:16px;border-radius:14px;font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 4px 12px rgba(47,125,225,.25)">Передать подарок</a>
+      <a href="https://t.me/${u}" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;background:linear-gradient(112deg,#179aff,#1566ee);color:#fff;border-radius:17px;font-weight:600;font-size:17px;text-decoration:none;box-shadow:0 7px 15px #1375fd26">Передать подарок</a>
     `;
     if (typeof modal === 'function') modal('Добавить подарок', body);
   });
