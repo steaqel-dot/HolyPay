@@ -1,4 +1,4 @@
-// HolyPay web server. Serve only public content from docs/, never the repo root.
+// FunPay web server. Serve only public content from docs/, never the repo root.
 import {createServer} from 'node:http'
 import {readFileSync, readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'

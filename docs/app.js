@@ -1,6 +1,6 @@
 'use strict'
 const endpoint='https://xyhekxvokqpkaorjnylp.supabase.co/functions/v1/holypay'
-const brand=`<button type="button" class="brand" data-do="home" aria-label="HolyPay, главная"><i>${ic('trade')}</i>HolyPay</button>`
+const brand=`<button type="button" class="brand" data-do="home" aria-label="FunPay, главная"><i>${ic('trade')}</i>FunPay</button>`
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const when=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
@@ -19,18 +19,18 @@ const textBtn=(action,text)=>`<button class="text" data-do="${esc(action)}">${es
 const startButtons='<div class="actions heroButtons">'+btn('create','Создать сделку','swap')+btn('join','По коду','scan','secondary')+'</div>'
 const hero=`<div class="hero"><div class="wall" aria-hidden="true"></div>${ribbon(shuffled())}
 <div class="welcome"><div class="words"><h1>Добро<span class="split"> </span>пожаловать<span id="comma"></span></h1>
-<button class="handleButton" data-do="go-profile"><span id="displayNick">в HolyPay</span></button>
+<button class="handleButton" data-do="go-profile"><span id="displayNick">в FunPay</span></button>
 <button type="button" class="fact" data-do="safety"><span>Обмен подарками<br>между участниками</span></button></div>
 ${seatedMascot()}</div>${startButtons}</div>`
 const paymentOptions=[
- {id:'stars',symbol:'★',title:'Telegram Stars',detail:'XTR · оплата в Telegram',status:'Не подключено',notice:'Оплата цифровых товаров и услуг в Telegram проводится через Stars. Приём платежей HolyPay ещё не подключён.'},
+ {id:'stars',symbol:'★',title:'Telegram Stars',detail:'XTR · оплата в Telegram',status:'Не подключено',notice:'Оплата цифровых товаров и услуг в Telegram проводится через Stars. Приём платежей FunPay ещё не подключён.'},
  {id:'crypto',symbol:'₿',title:'Криптовалюта',detail:'Цифровая валюта',status:'Недоступно',notice:'Криптовалютные пополнения не подключены. Для цифровых покупок внутри Telegram нужны Stars.'},
  {id:'rub',symbol:'₽',title:'Российский рубль',detail:'RUB',status:'Недоступно',notice:'Пополнение в рублях не подключено. Внутри Telegram цифровые покупки оплачиваются Stars.'},
  {id:'byn',symbol:'Br',title:'Белорусский рубль',detail:'BYN',status:'Недоступно',notice:'Пополнение в белорусских рублях не подключено. Внутри Telegram цифровые покупки оплачиваются Stars.'}
 ]
-const walletCard=()=>`<section class="walletCard" aria-label="Баланс HolyPay"><div class="walletTop"><div><small>Мой баланс</small><strong class="walletAmount">— <span>XTR</span></strong><span class="walletStatus">Платежи не подключены</span></div><span class="walletIcon">${ic('vault',25)}</span></div><div class="walletActions"><button type="button" class="walletPrimary" data-do="wallet" aria-label="Способы пополнения"><span aria-hidden="true">＋</span> Пополнить</button><button type="button" class="walletSecondary" data-do="wallet-history">История</button></div></section>`
+const walletCard=()=>`<section class="walletCard" aria-label="Баланс FunPay"><div class="walletTop"><div><small>Мой баланс</small><strong class="walletAmount">— <span>XTR</span></strong><span class="walletStatus">Платежи не подключены</span></div><span class="walletIcon">${ic('vault',25)}</span></div><div class="walletActions"><button type="button" class="walletPrimary" data-do="wallet" aria-label="Способы пополнения"><span aria-hidden="true">＋</span> Пополнить</button><button type="button" class="walletSecondary" data-do="wallet-history">История</button></div></section>`
 function wallet(){
- modal('Пополнение баланса',`<div class="walletSummary"><small>Баланс HolyPay</small><strong>— <span>XTR</span></strong></div><h3 class="walletTitle">Способы пополнения</h3><div class="walletMethods">${paymentOptions.map(p=>`<button type="button" class="walletMethod" data-do="wallet-method:${p.id}"><span class="walletMethodIcon ${p.id}">${esc(p.symbol)}</span><span class="walletMethodText"><strong>${esc(p.title)}</strong><small>${esc(p.detail)}</small><small class="walletMethodStatus">${esc(p.status)}</small></span>${ic('next',16)}</button>`).join('')}</div>`+note('Платежи не принимаются. Не отправляй деньги или подарки на сторонние счета.'))
+ modal('Пополнение баланса',`<div class="walletSummary"><small>Баланс FunPay</small><strong>— <span>XTR</span></strong></div><h3 class="walletTitle">Способы пополнения</h3><div class="walletMethods">${paymentOptions.map(p=>`<button type="button" class="walletMethod" data-do="wallet-method:${p.id}"><span class="walletMethodIcon ${p.id}">${esc(p.symbol)}</span><span class="walletMethodText"><strong>${esc(p.title)}</strong><small>${esc(p.detail)}</small><small class="walletMethodStatus">${esc(p.status)}</small></span>${ic('next',16)}</button>`).join('')}</div>`+note('Платежи не принимаются. Не отправляй деньги или подарки на сторонние счета.'))
 }
 function walletMethod(id){
  const p=paymentOptions.find(m=>m.id===id);if(!p)return
@@ -43,7 +43,7 @@ const home=`<div class="homescreen">${hero}<div class="walletHome">${walletCard(
 <section class="discovery sales"><div id="feed"></div></section>
 <section class="discovery guide">${section('Гид по обмену','')}
 <div class="shelf guides">${guides.map(([k,a,t,m])=>'<button class="story '+k+'" data-do="'+a+'"><span class="obj"></span><small>'+m+'</small><strong>'+t+'</strong></button>').join('')}</div></section>
-<p class="disclaimer">HolyPay · независимый сервис без хранения подарков</p></div>`
+<p class="disclaimer">FunPay · независимый сервис без хранения подарков</p></div>`
 document.body.innerHTML=library(k=>'assets/'+k+'.webp')+`<article data-bg="pearl" data-current="home">
 ${switches}<div class="scroll"><div class="wrap">${header()}<main>${home}<div class="page" hidden></div></main></div></div>
 ${nav}<div class="overlay" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title"></section></div>
@@ -57,7 +57,7 @@ let filter='all',latestUpdate=0
 const openPhases=['open','proposed','agreed','disputed']
 const active=d=>openPhases.includes(d.phase)
 const available=()=>state.gifts.filter(g=>!g.locked)
-const alias=()=>state.me?(state.me.handle?'@'+state.me.handle:state.me.name):'в HolyPay'
+const alias=()=>state.me?(state.me.handle?'@'+state.me.handle:state.me.name):'в FunPay'
 const slugName=s=>s?(inventoryArt.find(a=>a.slug===s)?.name||state.gifts.find(g=>g.slug===s)?.title||s.split('-')[0].replace(/^./,c=>c.toUpperCase()))+' #'+s.split('-').at(-1):'Встречный подарок'
 function jewel(slug){
  const i=inventoryArt.findIndex(g=>g.slug===slug)
@@ -109,7 +109,7 @@ function render(){
  $('#pending').innerHTML=pending.length?'<div class="line"><strong>Активные · '+pending.length+'</strong>'+textBtn('go-swap','Мои сделки')+'</div>'+dealRow(pending[0]):''
  let intro=menu('go-vault','vault','Мои подарки','Проверить коллекцию в Telegram')
  if(loadError)intro=menu('reload','play','Повторить подключение',errors[loadError]||errors.unavailable)
- else if(!native)intro=menu('connect','profile','Открыть в Telegram','Вход через меню бота HolyPay')
+ else if(!native)intro=menu('connect','profile','Открыть в Telegram','Вход через меню бота FunPay')
  else if(!state.me)intro=menu('reload','clock','Подключаем профиль','Проверяем данные Telegram')
  else if(state.me.synced)intro=menu('go-vault','vault','Подарков в хранилище · '+state.gifts.length,'Доступно для обмена · '+available().length)
  $('#feed').innerHTML=section(state.me?'Последние сделки':'С чего начать','')+'<div class="ledger">'+(state.feed.length?state.feed.map(x=>`<div class="row">${jewel(x.offered)}<div class="grow"><strong>${esc(slugName(x.offered))} ↔ ${esc(slugName(x.wanted))}</strong><small>${ago(x.updated_at)}</small></div>${jewel(x.wanted)}</div>`).join(''):intro)+'</div>'+(state.me&&!state.feed.length?'<small class="offline">Здесь появятся подтверждённые обмены.</small>':'')
@@ -129,7 +129,7 @@ function vault(){
  let title='<div class="line top"><h1>Хранилище</h1>'+textBtn('sync','Обновить')+'</div>'
  if(!state.gifts.length)return title+empty('Хранилище пусто','Обнови список коллекционных подарков из своего профиля Telegram.',btn('sync','Мои подарки','box'))+menu('storage','info','Как добавляются подарки','Без передачи на сторонний аккаунт')
  return title+`<section class="balance"><div><small>Подарков</small><b>${state.gifts.length}</b></div><div><small>Доступно</small><b>${available().length}</b></div><div><small>В резерве</small><b>${state.gifts.length-available().length}</b></div></section>
-  <small>Обновлено ${when(state.me.synced)}</small><div class="grid">${state.gifts.map(g=>`<button class="collect" data-do="gift:${esc(g.slug)}">${jewel(g.slug)}<strong>${esc(slugName(g.slug))}</strong><small>${esc(g.model)}</small><span class="badge ${g.locked?'reserved':''}">${g.locked?'В резерве':'Доступен'}</span></button>`).join('')}</div>`+btn('create','Создать сделку','swap')+menu('storage','info','Как добавляются подарки','Что видит HolyPay')
+  <small>Обновлено ${when(state.me.synced)}</small><div class="grid">${state.gifts.map(g=>`<button class="collect" data-do="gift:${esc(g.slug)}">${jewel(g.slug)}<strong>${esc(slugName(g.slug))}</strong><small>${esc(g.model)}</small><span class="badge ${g.locked?'reserved':''}">${g.locked?'В резерве':'Доступен'}</span></button>`).join('')}</div>`+btn('create','Создать сделку','swap')+menu('storage','info','Как добавляются подарки','Что видит FunPay')
 }
 function dealsPage(){
  let title='<div class="line top"><h1>Мои сделки</h1>'+textBtn('reload','Обновить')+'</div>'
@@ -138,7 +138,7 @@ function dealsPage(){
  return title+startButtons+'<div class="segments">'+Object.entries({all:'Все',active:'Активные',archive:'История'}).map(([k,t])=>`<button aria-pressed="${filter===k}" data-do="filter:${k}">${t}</button>`).join('')+'</div><div class="ledger">'+(list.map(dealRow).join('')||'<p>Здесь пока ничего нет.</p>')+'</div>'
 }
 function profile(){
- return '<h1>Профиль</h1><div class="userHeader">'+bot('happy')+'<h2>'+esc(state.me?alias():'HolyPay')+'</h2>'+(state.me?textBtn('copyid','Telegram ID · '+state.me.id):textBtn('connect','Войти через Telegram'))+'</div>'+
+ return '<h1>Профиль</h1><div class="userHeader">'+bot('happy')+'<h2>'+esc(state.me?alias():'FunPay')+'</h2>'+(state.me?textBtn('copyid','Telegram ID · '+state.me.id):textBtn('connect','Войти через Telegram'))+'</div>'+
  (state.me?`<div class="userStats"><button data-do="go-vault"><b>${state.gifts.length}</b><span>В хранилище</span></button><button data-do="go-swap"><b>${state.deals.filter(active).length}</b><span>Активных сделок</span></button></div>`:'')+
  walletCard()+
  menu('ton-wallet','vault','TON-кошелёк','Связать кошелёк · без переводов')+
@@ -146,19 +146,19 @@ function profile(){
  (state.me?menu('notify','bell','Уведомления бота',state.me.notify?'Включены':'Отключены'):'')+
  menu('appearance','surface','Оформление','Фон и анимация')+
  (native?menu('fullscreen','scan','На весь экран','Повторить запрос в Telegram'):'')+
- menu('ticket','support','Поддержка','Обратиться к администратору')+menu('help','info','О сервисе','Что умеет HolyPay')
+ menu('ticket','support','Поддержка','Обратиться к администратору')+menu('help','info','О сервисе','Что умеет FunPay')
 }
 
 function connect(){
  const extra=botName?btn('launch','Открыть бота','arrow'):btn('close','Понятно')
- modal('Вход через Telegram',`<div class="solo">${bot('neutral','','notice')}</div><p>В чате с ботом HolyPay нажми «Открыть» слева от поля ввода. Так сервис получит подписанные данные твоего профиля.</p>${note('Не отправляй подарки боту или администратору. Для входа не нужны пароли и коды из SMS.')}${extra}`)
+ modal('Вход через Telegram',`<div class="solo">${bot('neutral','','notice')}</div><p>В чате с ботом FunPay нажми «Открыть» слева от поля ввода. Так сервис получит подписанные данные твоего профиля.</p>${note('Не отправляй подарки боту или администратору. Для входа не нужны пароли и коды из SMS.')}${extra}`)
 }
 function explain(which){
  const data={
-  storage:['Подарки из профиля','safe','В хранилище нажми «Обновить». HolyPay запросит у Telegram доступные коллекционные подарки. Для синхронизации ничего передавать не нужно.','Подарки из блокчейна и обычные подарки не входят в список.',btn('sync','Обновить','vault')],
-  safety:['Как устроен резерв','guard','Один подарок можно предложить в одной активной сделке HolyPay. Пока идёт обмен, сервис не позволит использовать его повторно.','Резерв действует только в HolyPay. Сервис не хранит подарки, не блокирует их в Telegram и не гарантирует встречную передачу.',btn('close','Понятно')],
+  storage:['Подарки из профиля','safe','В хранилище нажми «Обновить». FunPay запросит у Telegram доступные коллекционные подарки. Для синхронизации ничего передавать не нужно.','Подарки из блокчейна и обычные подарки не входят в список.',btn('sync','Обновить','vault')],
+  safety:['Как устроен резерв','guard','Один подарок можно предложить в одной активной сделке FunPay. Пока идёт обмен, сервис не позволит использовать его повторно.','Резерв действует только в FunPay. Сервис не хранит подарки, не блокирует их в Telegram и не гарантирует встречную передачу.',btn('close','Понятно')],
   invites:['Приглашение','chain','Создай предложение и поделись кодом с одним участником. Он предложит свой подарок. Условия нужно согласовать обеим сторонам.','Не публикуй код в открытом чате. Если предложение больше не актуально, отмени его.',btn('join','Ввести код','scan')],
-  help:['О HolyPay','guard','Независимый сервис для согласования обмена коллекционными подарками. Для проверки используются сведения о владельцах из Telegram.','Автоматической передачи, платежей и гарантий нет. Никому не присылай коды входа и подарки для проверки.',btn('ticket','Поддержка','support')]
+  help:['О FunPay','guard','Независимый сервис для согласования обмена коллекционными подарками. Для проверки используются сведения о владельцах из Telegram.','Автоматической передачи, платежей и гарантий нет. Никому не присылай коды входа и подарки для проверки.',btn('ticket','Поддержка','support')]
  }[which]
  modal(data[0],'<div class="feature '+data[1]+'"><i class="obj"></i></div><p>'+data[2]+'</p>'+note(data[3])+data[4])
 }
@@ -169,7 +169,7 @@ function pairs(a,b){
 const byId=id=>state.deals.find(d=>d.id===id)
 const byGift=s=>state.gifts.find(g=>g.slug===s)
 const quoteCurrencies=Object.freeze({XTR:{title:'Telegram Stars',decimals:0},TON:{title:'TON',decimals:9},RUB:{title:'Рубли',decimals:2},KZT:{title:'Тенге',decimals:2},BYN:{title:'Белорусские рубли',decimals:2},USD:{title:'Доллары',decimals:2},UAH:{title:'Гривны',decimals:2}})
-const quoteNotice='Это предложение для согласования условий, не счёт на оплату. HolyPay не принимает, не резервирует и не выплачивает деньги.'
+const quoteNotice='Это предложение для согласования условий, не счёт на оплату. FunPay не принимает, не резервирует и не выплачивает деньги.'
 let quoteDraft=null
 function normalizedQuoteAmount(value,currency){
  const c=Object.hasOwn(quoteCurrencies,currency)?quoteCurrencies[currency]:null
@@ -200,7 +200,7 @@ function quoteReview(){
  if(!state.me||!g||g.locked)return toast('Обнови список свободных подарков')
  if(!amount){$('#screenError').textContent='Укажи положительную сумму с допустимой точностью валюты.';return}
  const label=slugName(g.slug)
- quoteDraft={slug:g.slug,currency,amount,text:'HolyPay · предложение для согласования\nПодарок: '+label+'\nЖелаемая сумма: '+amount+' '+currency+'\n'+quoteNotice+' Не отправляйте средства или подарки для проверки.'}
+ quoteDraft={slug:g.slug,currency,amount,text:'FunPay · предложение для согласования\nПодарок: '+label+'\nЖелаемая сумма: '+amount+' '+currency+'\n'+quoteNotice+' Не отправляйте средства или подарки для проверки.'}
  modal('Условия готовы',`<div class="summary">${jewel(g.slug)}<h2>${esc(label)}</h2></div><div class="walletSummary"><small>Желаемая сумма</small><strong>${esc(amount)} <span>${esc(currency)}</span></strong></div>`+note(quoteNotice)+btn('quote-copy','Скопировать условия','copy')+btn('quote-choose','Изменить предложение','arrow','secondary'))
 }
 async function copyQuote(){
@@ -221,7 +221,7 @@ function choose(offer=null){
  const source=offer?'<div class="detailBox"><small>Предлагают в обмен</small><strong>'+esc(slugName(offer.offered))+'</strong></div>':''
  const list=available().filter(g=>!offer||g.slug!==offer.offered)
  if(!list.length)return modal('Создать сделку',source+botEmpty(state.gifts.length?'Нет свободных подарков. Обнови список или проверь активные сделки.':'Сначала обнови подарки из своего профиля Telegram.')+btn(offer?'syncinvite':'sync','Обновить подарки','vault'))
- modal(offer?'Ответить на предложение':'Создать сделку',source+'<p>Выбери свой подарок для обмена.</p><div class="selectList">'+list.map(g=>giftRow(g,(offer?'propose:':'offer:')+g.slug)).join('')+'</div>'+note('Резерв действует внутри HolyPay. Владение подарком не изменится.'))
+ modal(offer?'Ответить на предложение':'Создать сделку',source+'<p>Выбери свой подарок для обмена.</p><div class="selectList">'+list.map(g=>giftRow(g,(offer?'propose:':'offer:')+g.slug)).join('')+'</div>'+note('Резерв действует внутри FunPay. Владение подарком не изменится.'))
 }
 function confirmOffer(slug,joining){
  const g=byGift(slug)
@@ -229,7 +229,7 @@ function confirmOffer(slug,joining){
  if(joining&&!activeInvite)return
  modal('Проверь условия',(joining?pairs(slug,activeInvite.offered):'<div class="summary">'+jewel(slug)+'<h2>'+esc(slugName(slug))+'</h2></div>')+
   '<p>'+(joining?'Ты предлагаешь свой подарок слева. Второй участник сможет принять предложение или отказаться.':'Создадим приватное приглашение на 24 часа. Второй участник предложит свой подарок, а ты решишь, согласиться ли на обмен.')+'</p>'+
-  note('Подарки остаются у владельцев. HolyPay не выступает гарантом. Участники увидят Telegram ID друг друга. После подтверждения в ленте появятся названия и номера подарков.')+btn((joining?'submitjoin:':'submitopen:')+slug,joining?'Предложить обмен':'Создать приглашение','swap')+btn('close','Отмена','','plain'))
+  note('Подарки остаются у владельцев. FunPay не выступает гарантом. Участники увидят Telegram ID друг друга. После подтверждения в ленте появятся названия и номера подарков.')+btn((joining?'submitjoin:':'submitopen:')+slug,joining?'Предложить обмен':'Создать приглашение','swap')+btn('close','Отмена','','plain'))
 }
 const inviteLink=id=>state.bot?'https://t.me/'+state.bot+'?start=swap_'+id:id
 function showDeal(id){
@@ -244,7 +244,7 @@ function showDeal(id){
  if(d.phase==='proposed')html+=note(mine?'Проверь оба подарка перед согласованием. Предложение действительно до '+when(d.valid_to)+'.':'Ждём ответа создателя обмена.')+(mine?btn('agree:'+id,'Согласовать условия','check'):'')
  if(['open','proposed'].includes(d.phase))html+=btn('cancel:'+id,'Отменить предложение','','plain')
  if(['agreed','disputed'].includes(d.phase)){
-  html+=note(d.phase==='agreed'?'HolyPay не переводит и не удерживает подарки. Проверка подтвердит обмен только после смены обоих владельцев в Telegram.':'Открыт спор. Подарки в резерве HolyPay до проверки владельцев или решения администратора.')+
+  html+=note(d.phase==='agreed'?'FunPay не переводит и не удерживает подарки. Проверка подтвердит обмен только после смены обоих владельцев в Telegram.':'Открыт спор. Подарки в резерве FunPay до проверки владельцев или решения администратора.')+
     '<p class="compact">Сервис не гарантирует встречную передачу. Не отправляй подарок в качестве залога или для проверки.</p>'+
     btn('verify:'+id,'Проверить владельцев','scan')+
     (d.phase==='agreed'?btn('report:'+id,'Открыть спор','support','secondary')+btn('withdraw:'+id,'Отменить без обмена','','plain'):btn('ticket','Связаться с поддержкой','support','secondary'))
@@ -349,14 +349,14 @@ function handleAction(key){
  if(op==='copy')return copy(id)
  if(op==='share'){
   if(!state.bot)return copy(id)
-  return tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(inviteLink(id))+'&text='+encodeURIComponent('Предложение обмена · HolyPay\nКод для входа вручную\n'+id))
+  return tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(inviteLink(id))+'&text='+encodeURIComponent('Предложение обмена · FunPay\nКод для входа вручную\n'+id))
  }
  if(op==='deal')return showDeal(id)
  if(op==='gift')return giftCard(id)
  if(op==='nft'&&byGift(id))return tg.openTelegramLink('https://t.me/nft/'+id)
  if(op==='offer'||op==='propose')return confirmOffer(id,op==='propose')
  if(op==='setup')return confirmChange('Настроить бота?','Установить кнопку «Открыть» слева от ввода и подключить /start. Если у бота уже есть другой обработчик сообщений, он сохранится.','install')
- if(op==='cancel')return confirmChange('Отменить предложение?','Резерв внутри HolyPay будет снят.','canceldo:'+id)
+ if(op==='cancel')return confirmChange('Отменить предложение?','Резерв внутри FunPay будет снят.','canceldo:'+id)
  if(op==='report')return confirmChange('Открыть спор?','Операция будет отмечена для администратора. Сервис не может вернуть предметы из Telegram.','reportdo:'+id)
  if(op==='moderate')return confirmChange('Снять резерв?','Сделка будет отменена без зачисления подарков и без подтверждения передачи.','moderatedo:'+id)
  if(op==='block')return confirmChange('Изменить доступ?','Пользователь '+id+'. Действие сохранится в журнале.','blockdo:'+id+':'+flag)

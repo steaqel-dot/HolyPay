@@ -6,7 +6,7 @@ const renderApp='https://holypay-web.onrender.com'
 const webRoot=()=>env('HOLYPAY_APP_URL')||renderApp+'/'
 const webOrigins=new Set([renderApp,'https://holypay.onrender.com','https://steaqel-dot.github.io'])
 const hookUrl=()=>env('SUPABASE_URL')+'/functions/v1/holypay/hook'
-const helpText='HolyPay · обмен подарками между участниками. Сервис не принимает подарки на хранение и не выступает гарантом.'
+const helpText='FunPay · обмен подарками между участниками. Сервис не принимает подарки на хранение и не выступает гарантом.'
 const welcome=`👋 <b>Добро пожаловать в FunPay!</b>
 
 🎁 Выбери подарок из своей коллекции и предложи обмен в Telegram.
@@ -14,7 +14,7 @@ const welcome=`👋 <b>Добро пожаловать в FunPay!</b>
 🤝 Следи за статусом сделок и просматривай историю обменов.`
 const events={
  proposed:'Получено предложение обмена.',agreed:'Условия обмена согласованы.',cancelled:'Сделка отменена.',
- verified:'Telegram показывает обоих новых владельцев.',disputed:'Обмен требует проверки.',moderated:'Разбор закрыт. Резерв в HolyPay снят.'
+ verified:'Telegram показывает обоих новых владельцев.',disputed:'Обмен требует проверки.',moderated:'Разбор закрыт. Резерв в FunPay снят.'
 }
 async function bot(method,data={}){
  const token=env('TELEGRAM_BOT_TOKEN')
@@ -36,8 +36,8 @@ function checkHook(){
  if(!hookCheck)hookCheck=bot('getWebhookInfo').then(info=>{
   const status=!info.url?'unset':info.url!==hookUrl()?'other':
    info.allowed_updates?.length&&!info.allowed_updates.includes('message')?'messages_disabled':'connected'
-  console.info('HolyPay webhook: '+status)
- }).catch(()=>console.warn('HolyPay webhook: unavailable'))
+  console.info('FunPay webhook: '+status)
+ }).catch(()=>console.warn('FunPay webhook: unavailable'))
  return hookCheck
 }
 let botUser='', botRefresh=0
@@ -49,7 +49,7 @@ async function getBot(){
  }
  return botUser
 }
-function appButton(id,label='Открыть HolyPay'){
+function appButton(id,label='Открыть FunPay'){
  const url=new URL(webRoot())
  if(isId(id))url.searchParams.set('invite',id)
  return {inline_keyboard:[[{text:label,web_app:{url:url.href}}]]}
@@ -151,7 +151,7 @@ export async function handler(request){
   if(ready&&url.searchParams.get('public')==='bot'){
    if(globalThis.EdgeRuntime?.waitUntil)globalThis.EdgeRuntime.waitUntil(checkHook())
   }
-  return reply({name:'HolyPay',ready,bot:username||null,version:3})
+  return reply({name:'FunPay',ready,bot:username||null,version:3})
  }
  if(request.method!=='POST')return reply({error:'invalid'},405)
  if(!env('TELEGRAM_BOT_TOKEN'))return reply({error:'not_configured'},503)

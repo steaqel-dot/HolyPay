@@ -114,7 +114,7 @@ test('Signed requests bind RPC identity to Telegram, hide the outbox and respect
   method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({op,initData:signed,...data})}))
  globalThis.Deno={env:{get:k=>env[k]}}
  globalThis.fetch=async(address,args)=>{
-  const url=new URL(address), body=JSON.parse(args.body), method=url.pathname.split('/').at(-1)
+  const url=new URL(address), body=args.body instanceof FormData?{reply_markup:JSON.parse(args.body.get('reply_markup'))}:JSON.parse(args.body), method=url.pathname.split('/').at(-1)
   seen.push({host:url.host,method,body})
   if(url.host==='db.example.test'){
    assert.equal(args.headers.apikey,'sb_secret_fixture')

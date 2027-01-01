@@ -13,7 +13,14 @@ async function chat(t,text,{photo='',reject=false}={}){
  const calls=[]
  t.mock.method(globalThis,'fetch',async(url,opt)=>{
   const method=url.split('/').pop()
-  calls.push({method,...JSON.parse(opt.body)})
+  if(opt.body instanceof FormData){
+   const animation=opt.body.get('animation')
+   assert.equal(animation.name,'FunPay-Premiere.mp4')
+   assert.equal(animation.type,'video/mp4')
+   assert.ok(animation.size>0)
+   calls.push({method,caption:opt.body.get('caption'),parse_mode:opt.body.get('parse_mode'),reply_markup:JSON.parse(opt.body.get('reply_markup'))})
+   if(photo)return Response.json({ok:false,error_code:400},{status:400})
+  }else calls.push({method,...JSON.parse(opt.body)})
   if(reject&&method==='sendPhoto')return Response.json({ok:false,error_code:400},{status:400})
   return Response.json({ok:true,result:{}})
  })
@@ -27,26 +34,26 @@ test('Welcome goes straight from the heading to the description and keeps one in
  const calls=await chat(t,'/start swap_'+id)
  assert.equal(calls.length,1)
  const m=calls[0]
- assert.equal(m.method,'sendMessage')
- assert.ok(m.text.startsWith('👋 <b>Добро пожаловать в FunPay!</b>\n\nМесто, где коллекционные подарки Telegram находят новых владельцев.'))
- assert.doesNotMatch(m.text,/funpay\.com/i)
- assert.match(m.text,/Начни с первого обмена уже сейчас/)
+ assert.equal(m.method,'sendAnimation')
+ assert.ok(m.caption.startsWith('👋 <b>Добро пожаловать в FunPay!</b>'))
+ assert.match(m.caption,/Выбери подарок/)
+ assert.match(m.caption,/историю обменов/)
  assert.equal(m.parse_mode,'HTML')
  assert.deepEqual(m.reply_markup.inline_keyboard,[[{text:'🔵 Открыть FunPay',web_app:{url:'https://holypay-web.onrender.com/?invite='+id}}]])
 })
-test('A banner uses one caption and one button',async t=>{
+test('Rejected animation falls back to a photo with one caption and one button',async t=>{
  const calls=await chat(t,'/start',{photo:'photo-id'})
- assert.equal(calls.length,1)
- const m=calls[0]
+ assert.equal(calls.length,2)
+ const m=calls[1]
  assert.equal(m.method,'sendPhoto')
  assert.equal(m.photo,'photo-id')
- assert.match(m.caption,/Обменивайся NFT-подарками/)
+ assert.match(m.caption,/Выбери подарок/)
  assert.doesNotMatch(m.caption,/funpay\.com/i)
  assert.ok(m.caption.length<=1024)
  assert.equal(m.reply_markup.inline_keyboard[0][0].text,'🔵 Открыть FunPay')
 })
 test('Unusable image falls back to text with the same button',async t=>{
- const [photo,text]=await chat(t,'/start',{photo:'bad',reject:true})
+ const [,photo,text]=await chat(t,'/start',{photo:'bad',reject:true})
  assert.equal(text.method,'sendMessage')
  assert.equal(text.text,photo.caption)
  assert.deepEqual(text.reply_markup,photo.reply_markup)
@@ -56,5 +63,6 @@ for(const [cmd,expected] of [['/help',/не выступает гарантом/
   const [msg]=await chat(t,cmd,{photo:'photo-id'})
   assert.equal(msg.method,'sendMessage')
   assert.match(msg.text,expected)
+  assert.equal(msg.reply_markup.inline_keyboard[0][0].text,'Открыть FunPay')
  })
 }

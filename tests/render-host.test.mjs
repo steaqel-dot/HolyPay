@@ -8,7 +8,7 @@ const web='https://holypay-web.onrender.com'
 const token='test-only'
 const runtime={env:{get:k=>k==='TELEGRAM_BOT_TOKEN'?token:undefined}}
 
-test('HolyPay accepts the web service and earlier app origins, requiring Telegram authentication',async t=>{
+test('FunPay accepts the web service and earlier app origins, requiring Telegram authentication',async t=>{
  const deno=globalThis.Deno
  globalThis.Deno=runtime
  t.after(()=>{globalThis.Deno=deno})
@@ -33,6 +33,6 @@ test('Default /start button opens the Render web service',async t=>{
  const headers={'Content-Type':'application/json','X-Telegram-Bot-Api-Secret-Token':await secretForHook(token)}
  const res=await handler(new Request(endpoint+'/hook',{method:'POST',headers,body:JSON.stringify(update)}))
  assert.equal(res.status,200)
- const message=JSON.parse(send.mock.calls[0].arguments[1].body)
+ const message={reply_markup:JSON.parse(send.mock.calls[0].arguments[1].body.get('reply_markup'))}
  assert.equal(message.reply_markup.inline_keyboard[0][0].web_app.url,web+'/')
 })

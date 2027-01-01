@@ -75,7 +75,7 @@ footer{line-height:1.4}
 @media(max-width:350px){.ledger .support{gap:9px;padding:12px}.ledger .support small{font-size:.8rem}.ledger .support i{width:35px;height:35px}}
 
 
-/* HolyPay balance: independent preview; no payment collection */
+/* FunPay balance: independent preview; no payment collection */
 .walletHome{margin:0 0 18px}
 .walletCard{padding:18px;border:1px solid #dfe8f4;border-radius:22px;background:linear-gradient(125deg,#f0f6ff 0%,#f9fbff 65%,#fff 100%);color:#1c263a;margin:10px 0 16px}
 .walletTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}

@@ -48,7 +48,7 @@ function renderTonWallet(session){
   body+='<div class="walletMethods">'+Object.entries(hpTonWallets).map(([id,w])=>menu('ton-connect:'+id,'vault',w.name,'Подключить адрес')).join('')+'</div>'
  }else body+=btn('ton-wallet','Повторить','','secondary')
  if(session.error)body+=note(session.error)
- body+=note('Только подключение адреса. HolyPay не принимает деньги, не запрашивает подписи или переводы. Баланс кошелька не становится балансом HolyPay.')
+ body+=note('Только подключение адреса. FunPay не принимает деньги, не запрашивает подписи или переводы. Баланс кошелька не становится балансом FunPay.')
  modal('TON Connect',body,'ton-wallet')
 }
 async function showTonWallet(){
@@ -98,6 +98,6 @@ function cancelTonWallet(){
 }
 async function disconnectTonWallet(){
  const session=hpTonSession;if(!session||!tonWalletActive(session)||!session.connector?.connected)return
- try{await session.connector.disconnect()}catch{session.error='Не удалось завершить соединение. Отключи HolyPay также в своём кошельке.'}
+ try{await session.connector.disconnect()}catch{session.error='Не удалось завершить соединение. Отключи FunPay также в своём кошельке.'}
  session.pending=false;tonWalletRefresh(session)
 }
