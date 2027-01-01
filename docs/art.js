@@ -146,7 +146,12 @@ const nav='<div class="dock"><nav aria-label="Нижняя панель">'+links
 
 const section=(name,extra)=>'<div class="line sectionTitle"><h2>'+name+'</h2>'+extra+'</div>';
 function header(){
- return `<header>${brand}<div class="grow"></div>
+ return `<header><svg class="premiumWave" aria-hidden="true" focusable="false" viewBox="0 0 400 128" preserveAspectRatio="none">
+<defs><linearGradient id="surf" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#0655ed"/><stop offset=".54" stop-color="#1a89ff"/><stop offset="1" stop-color="#a6e9ff"/></linearGradient><linearGradient id="foil" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".53" stop-color="#91dbff"/><stop offset="1" stop-color="#1a63fb"/></linearGradient><linearGradient id="deep" x2="0" y2="1"><stop stop-color="#0631bb"/><stop offset="1" stop-color="#2baeff"/></linearGradient></defs>
+<path fill="#cfe5ff" d="M0 0H400V75C300 2 176 137 0 86Z"/>
+<path fill="url(#surf)" d="M0 0H400V66C300 6 190 130 0 79Z"/>
+<path d="M0 82C178 135 260 10 400 72" fill="none" stroke="#fff" opacity=".9"/>
+<g class="waveFold"><g transform="translate(208 46) rotate(22) scale(.77)"><path d="M-43 22V-20Q-43 -44 -24 -44H-6L-9 22H5L-26 57L-58 22Z" fill="url(#deep)"/><path d="M43 -22V20Q43 44 24 44H6L9 -22H-5L26 -57L58 -22Z" fill="url(#deep)"/><path d="M-43 -23Q-41 -44 -24 -44H-10Q-3 -44 3 -33L37 21Q43 31 43 16Q43 44 24 44H10Q3 44 -3 33L-37 -21Q-43 -31 -43 -23" fill="url(#foil)"/></g></g></svg>${brand}<div class="grow"></div>
  <button class="round" data-do="help" aria-label="Помощь">${ic('question',23)}</button>
  <button class="round" data-do="bell" aria-label="Уведомления">${ic('bell',22)}<i id="alertDot" hidden></i></button></header>`
 }

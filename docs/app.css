@@ -117,3 +117,25 @@ footer{line-height:1.4}
 
 /* Local-only wallet connection */
 .tonAddress{display:block;overflow-wrap:anywhere;font-size:14px;line-height:1.5;color:var(--ink,#172233);margin-top:8px}
+
+/* Premium Wave — home header */
+.premiumWave{display:none}
+article[data-current=home] .wrap header{height:84px;isolation:isolate;z-index:5}
+article[data-current=home] .premiumWave{
+ display:block;position:absolute;top:0;left:calc(-1 * var(--pad));width:calc(100% + 2 * var(--pad));
+ height:121px;z-index:-1;pointer-events:none
+}
+article[data-current=home] header .brand{height:56px;color:white}
+article[data-current=home] header .brand svg{width:min(30vw,122px);max-height:54px}
+article[data-current=home] header .brand path[fill="#4384d0"]{fill:#abf4ff}
+article[data-current=home] header .round{width:38px;height:38px;background:#fff;color:#124698;box-shadow:0 4px 13px #193a7a0d}
+.premiumWave .waveFold{filter:drop-shadow(0 6px 5px #003a9644)}
+@media(prefers-reduced-motion:no-preference){
+ .fxOn .premiumWave .waveFold{animation:waveLift 5s ease-in-out infinite}
+}
+@keyframes waveLift{50%{transform:translateY(7px)}}
+@media(min-width:560px){
+ article[data-current=home] .wrap header{margin-bottom:22px}
+ article[data-current=home] .premiumWave{left:0;width:100%;border-radius:0 0 28px 28px}
+ article[data-current=home] .wrap header{padding-inline:20px}
+}
