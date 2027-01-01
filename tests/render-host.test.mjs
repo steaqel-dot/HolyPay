@@ -34,7 +34,7 @@ test('Default /start button opens the Render web service',async t=>{
  const res=await handler(new Request(endpoint+'/hook',{method:'POST',headers,body:JSON.stringify(update)}))
  assert.equal(res.status,200)
  const message={reply_markup:JSON.parse(send.mock.calls[0].arguments[1].body.get('reply_markup'))}
- assert.equal(message.reply_markup.inline_keyboard[0][0].web_app.url,web+'/?v=416a340')
+ assert.equal(message.reply_markup.inline_keyboard[0][0].web_app.url,web+'/index.html?v=416a340')
 })
 
 test('A stale private Telegram menu uses the same version as /start, without the invite',async t=>{
@@ -57,6 +57,6 @@ test('A stale private Telegram menu uses the same version as /start, without the
  const response=await handler(new Request(endpoint+'/hook',{method:'POST',headers,body:JSON.stringify(update)}))
  await Promise.all(pending)
  assert.equal(response.status,200)
- assert.deepEqual(calls,[{menu_button:{type:'web_app',text:'Открыть',web_app:{url:web+'/?v=416a340'}}},{chat_id:123,menu_button:{type:'default'}}])
+ assert.deepEqual(calls,[{menu_button:{type:'web_app',text:'Открыть',web_app:{url:web+'/index.html?v=416a340'}}},{chat_id:123,menu_button:{type:'default'}}])
 })
 

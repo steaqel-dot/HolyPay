@@ -51,6 +51,7 @@ async function getBot(){
 }
 function launchUrl(id){
  const url=new URL(webRoot())
+ if(url.origin===renderApp)url.pathname='/index.html'
  url.searchParams.delete('invite')
  url.searchParams.set('v','416a340')
  if(isId(id))url.searchParams.set('invite',id)
@@ -60,14 +61,29 @@ function appButton(id,label='Открыть FunPay'){
  return {inline_keyboard:[[{text:label,web_app:{url:launchUrl(id)}}]]}
 }
 const checkedMenus=new Map()
-const menuMatches=(button,url)=>button?.type==='web_app'&&button.web_app?.url===url&&button.text==='Открыть'
+function menuMatches(button,url){
+ if(button?.type!=='web_app'||button.text!=='Открыть')return false
+ try{return new URL(button.web_app.url).href===url}catch{return false}
+}
+function menuInfo(button){
+ try{
+  const u=new URL(button.web_app.url)
+  return [u.origin===renderApp?'render':'other',u.pathname==='/'?'root':u.pathname==='/index.html'?'index':'custom',u.searchParams.get('v')==='416a340'?'current':u.searchParams.has('v')?'otherVersion':'noVersion',u.searchParams.size,!!u.hash].join('/')
+ }catch{return 'none'}
+}
 let defaultCheck
 async function refreshDefaultMenu(){
  const url=launchUrl()
  const before=await bot('getChatMenuButton')
  if(!menuMatches(before,url)){
   await bot('setChatMenuButton',{menu_button:{type:'web_app',text:'Открыть',web_app:{url}}})
-  if(!menuMatches(await bot('getChatMenuButton'),url))throw new Fault('telegram')
+  let saved=await bot('getChatMenuButton')
+  if(!menuMatches(saved,url)){
+   await new Promise(resolve=>setTimeout(resolve,1500))
+   saved=await bot('getChatMenuButton')
+  }
+  console.info('Menu comparison '+menuInfo(before)+' -> '+menuInfo(saved)+' expected '+menuInfo({web_app:{url}}))
+  if(!menuMatches(saved,url))throw new Fault('telegram')
  }
  console.info('FunPay default menu verified 416a340')
  return true
@@ -192,6 +208,7 @@ export async function handler(request){
  if(globalThis.EdgeRuntime?.waitUntil&&env('TELEGRAM_BOT_TOKEN'))globalThis.EdgeRuntime.waitUntil(ensureDefaultMenu())
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(request.method==='GET'){
+  if(globalThis.EdgeRuntime?.waitUntil&&env('TELEGRAM_BOT_TOKEN'))await ensureDefaultMenu()
   const ready=Boolean(env('TELEGRAM_BOT_TOKEN'))
   const username=ready&&url.searchParams.get('public')==='bot'?await getBot().catch(()=>null):null
   if(ready&&url.searchParams.get('public')==='bot'){
@@ -230,4 +247,3 @@ export async function handler(request){
   return reply({error:code},code==='forbidden'?403:code==='rate'?429:code==='unavailable'?503:400)
  }
 }
-
