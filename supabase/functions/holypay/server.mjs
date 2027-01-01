@@ -6,7 +6,6 @@ const webOrigins=new Set([renderApp,'https://holypay.onrender.com','https://stea
 const hookUrl=()=>env('SUPABASE_URL')+'/functions/v1/holypay/hook'
 const helpText='HolyPay · обмен подарками между участниками. Сервис не принимает подарки на хранение и не выступает гарантом.'
 const welcome=`👋 <b>Добро пожаловать в FunPay!</b>
-<i>Независимый проект HolyPay. Бот не связан с площадкой FunPay.com.</i>
 
 Место, где коллекционные подарки Telegram находят новых владельцев.
 

@@ -23,13 +23,13 @@ async function chat(t,text,{photo='',reject=false}={}){
  assert.equal(result.status,200)
  return calls
 }
-test('Welcome text includes the app identity and one invitation button',async t=>{
+test('Welcome goes straight from the heading to the description and keeps one invitation button',async t=>{
  const calls=await chat(t,'/start swap_'+id)
  assert.equal(calls.length,1)
  const m=calls[0]
  assert.equal(m.method,'sendMessage')
- assert.match(m.text,/Добро пожаловать в FunPay!/)
- assert.match(m.text,/Независимый проект HolyPay/)
+ assert.ok(m.text.startsWith('👋 <b>Добро пожаловать в FunPay!</b>\n\nМесто, где коллекционные подарки Telegram находят новых владельцев.'))
+ assert.doesNotMatch(m.text,/funpay\.com/i)
  assert.match(m.text,/Начни с первого обмена уже сейчас/)
  assert.equal(m.parse_mode,'HTML')
  assert.deepEqual(m.reply_markup.inline_keyboard,[[{text:'🔵 Открыть FunPay',web_app:{url:'https://holypay-web.onrender.com/?invite='+id}}]])
@@ -41,6 +41,7 @@ test('A banner uses one caption and one button',async t=>{
  assert.equal(m.method,'sendPhoto')
  assert.equal(m.photo,'photo-id')
  assert.match(m.caption,/Обменивайся NFT-подарками/)
+ assert.doesNotMatch(m.caption,/funpay\.com/i)
  assert.ok(m.caption.length<=1024)
  assert.equal(m.reply_markup.inline_keyboard[0][0].text,'🔵 Открыть FunPay')
 })
