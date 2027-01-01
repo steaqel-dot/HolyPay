@@ -1,6 +1,4 @@
 // Live fake deals for FunPay mini app
-// Drop this in and call renderLiveDeals() from your render() instead of the old feed block.
-
 const intervalMs = 60000;
 let nextFeedAt = Date.now() + intervalMs;
 let sampleID = 0;
@@ -8,8 +6,8 @@ const exampleDeals = [];
 
 function makeSample(left, right, stamp) {
   return {
-    left: { name: left.name, sub: '#' + (left.num || left.slug.split('-').pop()), key: left.slug },
-    right,
+    left: { name: left.name, sub: '#' + (left.slug.split('-').pop()), key: left.slug },
+    right: right.money ? right : { name: right.name, sub: '#' + (right.slug.split('-').pop()), key: right.slug },
     stamp,
     ref: 'info-' + (++sampleID)
   };
@@ -19,13 +17,18 @@ function cashSide(c, value) {
   return { name: value.toLocaleString('ru-RU') + ' ' + signs[c], sub: 'валюта', money: true };
 }
 function nextSample(stamp) {
-  const pool = (typeof inventoryArt !== 'undefined' ? inventoryArt : []).slice(0, 16);
+  const pool = (typeof inventoryArt !== 'undefined' ? inventoryArt : []);
   if (!pool.length) return;
   const left = pool[Math.floor(Math.random() * pool.length)];
-  const useCash = Math.random() > 0.38;
-  const right = useCash
-    ? cashSide(Math.floor(Math.random() * 6), Math.floor(Math.random() * 7500 + 250))
-    : { name: pool[Math.floor(Math.random() * pool.length)].name, sub: '#' + (Math.floor(Math.random()*90000)+100) };
+  const useCash = Math.random() > 0.42;
+  let right;
+  if (useCash) {
+    right = cashSide(Math.floor(Math.random() * 6), Math.floor(Math.random() * 8500 + 180));
+  } else {
+    let r;
+    do { r = pool[Math.floor(Math.random() * pool.length)]; } while (r.slug === left.slug && pool.length > 1);
+    right = r;
+  }
   exampleDeals.unshift(makeSample(left, right, stamp));
   if (exampleDeals.length > 3) exampleDeals.pop();
 }
@@ -41,8 +44,10 @@ function relativeAge(stamp) {
   return m + ' мин назад';
 }
 function exchangeLine(d) {
-  const leftJewel = typeof jewel === 'function' ? jewel(d.left.key) : '<i class="art"></i>';
-  const rightJewel = d.right.money ? (typeof ic === 'function' ? ic('vault',22) : '') : leftJewel;
+  const leftJewel = typeof jewel === 'function' ? jewel(d.left.key) : '';
+  const rightJewel = d.right.money
+    ? (typeof ic === 'function' ? ic('vault',22) : '')
+    : (typeof jewel === 'function' ? jewel(d.right.key) : '');
   return `<button class="exchangeLine" data-do="${d.ref}">
     <span class="assetSide">${leftJewel}<span class="assetTitle"><strong>${d.left.name}</strong><small>${d.left.sub}</small></span></span>
     <span class="xMid">↔<small>${relativeAge(d.stamp)}</small></span>
@@ -50,7 +55,6 @@ function exchangeLine(d) {
   </button>`;
 }
 
-// seed
 for (let i = 3; i >= 1; i--) nextSample(Date.now() - i * intervalMs);
 
 function renderLiveDeals() {
@@ -64,6 +68,3 @@ function renderLiveDeals() {
 setInterval(() => {
   if (advanceFeed(Date.now())) renderLiveDeals();
 }, 1000);
-
-// Call this once on load and from your render()
-// renderLiveDeals();
