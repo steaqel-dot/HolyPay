@@ -2,7 +2,7 @@
 // Address-only TON Connect. No payment, signing, transaction or server wallet API.
 const hpTonSDKUrl='https://unpkg.com/@tonconnect/sdk@5.1.2/dist/tonconnect-sdk.min.js'
 const hpTonSDKIntegrity='sha384-kRDBv/vw990Ho6aB/RuOgMf8DIAqlEAGEncidd/+t9rs0GOjP4T6C0Qjod2ef5iw'
-const hpTonManifest='https://steaqel-dot.github.io/HolyPay/tonconnect-manifest.json'
+const hpTonManifest='https://holypay.onrender.com/tonconnect-manifest.json'
 // These wallet endpoints are from the official TON Connect wallet registry.
 const hpTonWallets=Object.freeze({
  keeper:{name:'Keeper (Tonkeeper)',universalLink:'https://app.tonkeeper.com/ton-connect',bridgeUrl:'https://bridge.tonapi.io/bridge'},
@@ -48,7 +48,7 @@ function renderTonWallet(session){
   body+='<div class="walletMethods">'+Object.entries(hpTonWallets).map(([id,w])=>menu('ton-connect:'+id,'vault',w.name,'Подключить адрес')).join('')+'</div>'
  }else body+=btn('ton-wallet','Повторить','','secondary')
  if(session.error)body+=note(session.error)
- body+=note('Только подключение адреса. HolyPay не принимает деньги, не запрашивает подписи или переводы. Баланс кошелька не становится балансом HolyPay.')
+ body+=note('Только подключение адреса. FunPay не принимает деньги, не запрашивает подписи или переводы. Баланс кошелька не становится балансом FunPay.')
  modal('TON Connect',body,'ton-wallet')
 }
 async function showTonWallet(){
@@ -61,7 +61,7 @@ async function showTonWallet(){
  try{
   const sdk=await loadTonSdk();if(!tonWalletActive(session))return
   session.sdk=sdk
-  session.connector=new sdk.TonConnect({manifestUrl:hpTonManifest,storage:tonLocalStorage(member),walletsListSource:'https://steaqel-dot.github.io/HolyPay/ton-wallets.json',analytics:{mode:'off'}})
+  session.connector=new sdk.TonConnect({manifestUrl:hpTonManifest,storage:tonLocalStorage(member),walletsListSource:'https://holypay.onrender.com/ton-wallets.json',analytics:{mode:'off'}})
   session.connector.setConnectionNetwork(sdk.CHAIN.MAINNET)
   session.unsubscribe=session.connector.onStatusChange(()=>{
    session.pending=false;session.error='';tonWalletRefresh(session)
@@ -98,6 +98,6 @@ function cancelTonWallet(){
 }
 async function disconnectTonWallet(){
  const session=hpTonSession;if(!session||!tonWalletActive(session)||!session.connector?.connected)return
- try{await session.connector.disconnect()}catch{session.error='Не удалось завершить соединение. Отключи HolyPay также в своём кошельке.'}
+ try{await session.connector.disconnect()}catch{session.error='Не удалось завершить соединение. Отключи FunPay также в своём кошельке.'}
  session.pending=false;tonWalletRefresh(session)
 }

@@ -1,7 +1,7 @@
 {
-  "url": "https://steaqel-dot.github.io/HolyPay/",
-  "name": "HolyPay",
-  "iconUrl": "https://steaqel-dot.github.io/HolyPay/assets/ton-wallet-icon.png",
-  "termsOfUseUrl": "https://steaqel-dot.github.io/HolyPay/wallet-info.html",
-  "privacyPolicyUrl": "https://steaqel-dot.github.io/HolyPay/wallet-info.html"
+  "url": "https://holypay.onrender.com/",
+  "name": "FunPay",
+  "iconUrl": "https://holypay.onrender.com/assets/ton-wallet-icon.png",
+  "termsOfUseUrl": "https://holypay.onrender.com/wallet-info.html",
+  "privacyPolicyUrl": "https://holypay.onrender.com/wallet-info.html"
 }
