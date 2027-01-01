@@ -34,5 +34,5 @@ test('Default /start button opens the Render web service',async t=>{
  const res=await handler(new Request(endpoint+'/hook',{method:'POST',headers,body:JSON.stringify(update)}))
  assert.equal(res.status,200)
  const message={reply_markup:JSON.parse(send.mock.calls[0].arguments[1].body.get('reply_markup'))}
- assert.equal(message.reply_markup.inline_keyboard[0][0].web_app.url,web+'/')
+ assert.equal(message.reply_markup.inline_keyboard[0][0].web_app.url,web+'/?v=6eee4b0')
 })

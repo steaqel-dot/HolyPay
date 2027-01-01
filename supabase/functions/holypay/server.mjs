@@ -51,6 +51,7 @@ async function getBot(){
 }
 function appButton(id,label='Открыть FunPay'){
  const url=new URL(webRoot())
+ url.searchParams.set('v','6eee4b0')
  if(isId(id))url.searchParams.set('invite',id)
  return {inline_keyboard:[[{text:label,web_app:{url:url.href}}]]}
 }

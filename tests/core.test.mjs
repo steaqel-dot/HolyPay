@@ -151,7 +151,7 @@ test('Signed requests bind RPC identity to Telegram, hide the outbox and respect
   const resp=await handler(new Request(hook.url,{method:'POST',headers:{'Content-Type':'application/json',
     'X-Telegram-Bot-Api-Secret-Token':hook.secret_token},body:JSON.stringify({message:{chat:{type:'private',id:91},from:{id:91},text:'/start swap_'+id}})}))
   assert.equal(resp.status,200)
-  assert.equal(seen.at(-1).body.reply_markup.inline_keyboard[0][0].web_app.url,env.HOLYPAY_APP_URL+'?invite='+id)
+  assert.equal(seen.at(-1).body.reply_markup.inline_keyboard[0][0].web_app.url,env.HOLYPAY_APP_URL+'?v=6eee4b0&invite='+id)
  }finally{globalThis.fetch=originalFetch;delete globalThis.Deno}
 })
 test('Additional administrator comes only from signed Telegram identity and private grants', async()=>{
@@ -190,4 +190,13 @@ test('Additional administrator comes only from signed Telegram identity and priv
   assert.equal(seen.length,1)
   assert.ok(seen[0].path.endsWith('/holypay_api'))
  }finally{globalThis.fetch=oldFetch;delete globalThis.Deno}
+})
+
+test('FunPay branding and versioned assets are present on launch',()=>{
+ const html=readFileSync('docs/index.html','utf8')
+ assert.match(html,/<title>FunPay/)
+ for(const asset of ['app.js','app.css','ton-wallet.js'])assert.ok(html.includes(asset+'?v=6eee4b0'))
+ const app=readFileSync('docs/app.js','utf8')
+ assert.match(app,/aria-label="FunPay, главная"><svg/)
+ assert.doesNotMatch(html+app,/HolyPay/)
 })

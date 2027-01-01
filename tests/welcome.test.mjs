@@ -39,7 +39,7 @@ test('Welcome goes straight from the heading to the description and keeps one in
  assert.match(m.caption,/Выбери подарок/)
  assert.match(m.caption,/историю обменов/)
  assert.equal(m.parse_mode,'HTML')
- assert.deepEqual(m.reply_markup.inline_keyboard,[[{text:'🔵 Открыть FunPay',web_app:{url:'https://holypay-web.onrender.com/?invite='+id}}]])
+ assert.deepEqual(m.reply_markup.inline_keyboard,[[{text:'🔵 Открыть FunPay',web_app:{url:'https://holypay-web.onrender.com/?v=6eee4b0&invite='+id}}]])
 })
 test('Rejected animation falls back to a photo with one caption and one button',async t=>{
  const calls=await chat(t,'/start',{photo:'photo-id'})
