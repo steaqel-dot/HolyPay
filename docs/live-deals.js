@@ -1,4 +1,4 @@
-// Live fake deals — realistic TON-based pricing
+// Live fake deals — original art + dark bg currency
 const intervalMs = 60000;
 let nextFeedAt = Date.now() + intervalMs;
 let sampleID = 0;
@@ -14,19 +14,10 @@ const currencies = [
 ];
 
 const tonPrices = {
-  'Astral Shard': 85,
-  'Bunny Muffin': 42,
-  'Diamond Ring': 120,
-  'Flying Broom': 28,
-  'Gem Signet': 55,
-  'Heart Locket': 38,
-  'Ionic Dryer': 22,
-  'Jelly Bunny': 35,
-  'Loot Bag': 48,
-  'Low Rider': 95,
-  'Magic Potion': 31,
-  'Swiss Watch': 140,
-  'Toy Bear': 18
+  'Astral Shard': 85, 'Bunny Muffin': 42, 'Diamond Ring': 120,
+  'Flying Broom': 28, 'Gem Signet': 55, 'Heart Locket': 38,
+  'Ionic Dryer': 22, 'Jelly Bunny': 35, 'Loot Bag': 48,
+  'Low Rider': 95, 'Magic Potion': 31, 'Swiss Watch': 140, 'Toy Bear': 18
 };
 
 function artFor(slug){
@@ -36,11 +27,9 @@ function artFor(slug){
   return i === -1 ? '' : '<i class="jewel"><i class="art nft c'+i+'"></i></i>';
 }
 function moneyIcon(sign){
-  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#f0f0f3;font-weight:700;font-size:18px">${sign}</span>`;
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:14px;background:#1c1c1e;color:#fff;font-weight:700;font-size:20px;box-shadow:inset 0 0 0 1px #2a2a2c">${sign}</span>`;
 }
-function giftTon(name){
-  return tonPrices[name] || 40;
-}
+function giftTon(name){ return tonPrices[name] || 40; }
 function makeSample(left, right, stamp) {
   return {
     left: { name: left.name, sub: '#' + left.slug.split('-').pop(), key: left.slug, ton: giftTon(left.name) },
@@ -51,20 +40,18 @@ function makeSample(left, right, stamp) {
 }
 function cashSide(tonValue) {
   const c = currencies[Math.floor(Math.random() * currencies.length)];
-  const amount = Math.round(tonValue * c.perTon * (0.92 + Math.random() * 0.16));
+  const amount = Math.round(tonValue * c.perTon * (0.94 + Math.random() * 0.12));
   return { name: amount.toLocaleString('ru-RU') + ' ' + c.sign, sub: c.name, money: true, sign: c.sign, ton: tonValue };
 }
 function nextSample(stamp) {
   const pool = (typeof inventoryArt !== 'undefined' ? inventoryArt : []);
   if (!pool.length) return;
   const left = pool[Math.floor(Math.random() * pool.length)];
-  const useCash = Math.random() > 0.35;
+  const useCash = Math.random() > 0.36;
   let right;
-  if (useCash) {
-    right = cashSide(giftTon(left.name));
-  } else {
-    let r;
-    do { r = pool[Math.floor(Math.random() * pool.length)]; } while (r.slug === left.slug && pool.length > 1);
+  if (useCash) right = cashSide(giftTon(left.name));
+  else {
+    let r; do { r = pool[Math.floor(Math.random() * pool.length)]; } while (r.slug === left.slug && pool.length > 1);
     right = r;
   }
   exampleDeals.unshift(makeSample(left, right, stamp));
@@ -84,13 +71,13 @@ function relativeAge(stamp) {
 function showDealCard(d) {
   const leftJ = artFor(d.left.key);
   const rightJ = d.right.money ? moneyIcon(d.right.sign) : artFor(d.right.key);
-  const approx = d.right.money ? `≈ ${d.left.ton} TON` : `≈ ${d.left.ton} TON ↔ ${d.right.ton} TON`;
-  const body = `<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:4px 0 14px">
-    <div style="flex:1;text-align:center">${leftJ}<div style="margin-top:8px;font-weight:650;font-size:15px">${d.left.name}</div><div style="opacity:.55;font-size:13px;margin-top:2px">${d.left.sub}</div></div>
-    <div style="align-self:center;font-size:20px;opacity:.45;padding-top:10px">↔</div>
-    <div style="flex:1;text-align:center">${rightJ}<div style="margin-top:8px;font-weight:650;font-size:15px">${d.right.name}</div><div style="opacity:.55;font-size:13px;margin-top:2px">${d.right.sub}</div></div>
+  const approx = d.right.money ? `≈ ${d.left.ton} TON` : `≈ ${d.left.ton} ↔ ${d.right.ton} TON`;
+  const body = `<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:6px 0 16px">
+    <div style="flex:1;text-align:center">${leftJ}<div style="margin-top:8px;font-weight:650;font-size:15px">${d.left.name}</div><div style="opacity:.5;font-size:13px;margin-top:2px">${d.left.sub}</div></div>
+    <div style="align-self:center;font-size:20px;opacity:.4;padding-top:14px">↔</div>
+    <div style="flex:1;text-align:center">${rightJ}<div style="margin-top:8px;font-weight:650;font-size:15px">${d.right.name}</div><div style="opacity:.5;font-size:13px;margin-top:2px">${d.right.sub}</div></div>
   </div>
-  <div style="background:#f6f6f8;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;color:#555">Сделка закрыта · ${relativeAge(d.stamp)}<br>${approx}</div>
+  <div style="background:#f5f5f7;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;color:#555">Сделка закрыта · ${relativeAge(d.stamp)}<br>${approx}</div>
   <button class="text" data-do="close" style="width:100%;text-align:center">Закрыть</button>`;
   if (typeof modal === 'function') modal('Обмен', body, d.ref);
 }
