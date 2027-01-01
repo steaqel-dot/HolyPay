@@ -87,7 +87,9 @@ async function notify(result){
 }
 export async function handler(request){
  const url=new URL(request.url),app=new URL(webRoot())
- const headers={'Cache-Control':'no-store','Access-Control-Allow-Origin':app.origin,
+ const origin=request.headers.get('Origin')
+ const allowedOrigin=origin==='https://holypay.onrender.com'?origin:app.origin
+ const headers={'Cache-Control':'no-store','Access-Control-Allow-Origin':allowedOrigin,
   'Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST, OPTIONS, GET','Vary':'Origin','X-Content-Type-Options':'nosniff'}
  const reply=(value,status=200)=>Response.json(value,{headers,status})
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
@@ -101,7 +103,7 @@ export async function handler(request){
  try{
   const hook=url.pathname.endsWith('/hook')
   if(hook&&request.headers.get('X-Telegram-Bot-Api-Secret-Token')!==await secretForHook(env('TELEGRAM_BOT_TOKEN')))return reply({error:'forbidden'},403)
-  if(!hook&&request.headers.has('Origin')&&request.headers.get('Origin')!==app.origin)return reply({error:'forbidden'},403)
+  if(!hook&&origin!==null&&origin!==allowedOrigin)return reply({error:'forbidden'},403)
   if(!request.headers.get('Content-Type')?.startsWith('application/json'))return reply({error:'invalid'},415)
   if(+(request.headers.get('Content-Length')||0)>64000)return reply({error:'invalid'},413)
   const text=await request.text()

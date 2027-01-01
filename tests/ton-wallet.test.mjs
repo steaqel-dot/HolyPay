@@ -13,7 +13,7 @@ test('Wallet is a local-only, address-only connection with pinned SDK',()=>{
  assert.match(html,/script-src 'self' https:\/\/telegram.org https:\/\/unpkg.com\/@tonconnect\/sdk@5.1.2\/dist\/tonconnect-sdk.min.js/)
  const manifest=JSON.parse(readFileSync('docs/tonconnect-manifest.json','utf8'))
  assert.equal(manifest.name,'HolyPay')
- assert.equal(manifest.url,'https://steaqel-dot.github.io/HolyPay/')
+ assert.equal(manifest.url,'https://holypay.onrender.com/')
 })
 test('Wallet addresses are isolated by authenticated member and mainnet only',async()=>{
  const data=new Map()

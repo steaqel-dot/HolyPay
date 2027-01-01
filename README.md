@@ -1,6 +1,6 @@
 # HolyPay
 
-[Открыть интерфейс](https://steaqel-dot.github.io/HolyPay/) · [Сервер](https://supabase.com/dashboard/project/xyhekxvokqpkaorjnylp/functions) · [Статус публикации](https://github.com/steaqel-dot/HolyPay/actions)
+[Открыть интерфейс](https://holypay.onrender.com/) · [Сервер](https://supabase.com/dashboard/project/xyhekxvokqpkaorjnylp/functions) · [Статус публикации](https://github.com/steaqel-dot/HolyPay/actions)
 
 Независимое Telegram Mini App для согласования обмена коллекционными подарками. Страница в обычном браузере показывает интерфейс. Для доступа к профилю, хранилищу и сделкам нужен запуск из Telegram.
 
@@ -39,7 +39,7 @@
 
 ## Разработка
 
-- `docs/` содержит HTML, CSS, JavaScript, локальные изображения и шрифты. Тестовая статическая публикация — корень ветки `gh-pages`. При обновлении перенеси туда содержимое `docs/` без серверного кода. Ветка `main` хранит все исходники. Для коммерческой эксплуатации понадобится подходящий отдельный HTTPS-хостинг. При смене домена задай `HOLYPAY_APP_URL` в Secrets, обнови адрес кнопки и повтори настройку меню.
+- `docs/` содержит HTML, CSS, JavaScript, локальные изображения и шрифты. Render публикует только `docs/` из `main` на `https://holypay.onrender.com/`. Сервер разрешает этот адрес и домен меню бота. Тестовая статическая публикация — корень ветки `gh-pages`. При обновлении перенеси туда содержимое `docs/` без серверного кода. Ветка `main` хранит все исходники. Для коммерческой эксплуатации понадобится подходящий отдельный HTTPS-хостинг. При смене домена задай `HOLYPAY_APP_URL` в Secrets, обнови адрес кнопки и повтори настройку меню.
 - `supabase/migrations/` содержит миграции в порядке применения. В текущем проекте они уже установлены. `supabase/functions/holypay/` содержит обработчик и проверку Telegram. При смене проекта также обнови адрес `endpoint` в `docs/app.js` и `connect-src` в `docs/index.html`.
 - Для локальных тестов используй Node.js 22+ и `node --test tests/*.test.mjs` из корня. Тесты используют локальные ответы без обращения к Telegram. Проверка `tests/database.sql` выполняется одной транзакцией с `rollback` в тестовой базе с установленными миграциями.
 - Состояние сервера можно посмотреть [по этому адресу](https://xyhekxvokqpkaorjnylp.supabase.co/functions/v1/holypay). Значение `ready` показывает наличие настройки токена. Само по себе оно не подтверждает, что бот отвечает.
