@@ -65,39 +65,31 @@ function menuMatches(button,url){
  if(button?.type!=='web_app'||button.text!=='Открыть')return false
  try{return new URL(button.web_app.url).href===url}catch{return false}
 }
-function menuInfo(button){
- try{
-  const u=new URL(button.web_app.url)
-  return [u.origin===renderApp?'render':'other',u.pathname==='/'?'root':u.pathname==='/index.html'?'index':'custom',u.searchParams.get('v')==='416a340'?'current':u.searchParams.has('v')?'otherVersion':'noVersion',u.searchParams.size,!!u.hash].join('/')
- }catch{return 'none'}
-}
 let defaultCheck
 async function refreshDefaultMenu(){
  const url=launchUrl()
- const before=await bot('getChatMenuButton')
- if(!menuMatches(before,url)){
+ if(!menuMatches(await bot('getChatMenuButton'),url)){
   await bot('setChatMenuButton',{menu_button:{type:'web_app',text:'Открыть',web_app:{url}}})
-  let saved=await bot('getChatMenuButton')
-  if(!menuMatches(saved,url)){
-   await new Promise(resolve=>setTimeout(resolve,1500))
-   saved=await bot('getChatMenuButton')
+  // Telegram may briefly return the previous menu after a successful update.
+  for(const delay of [1500,5000,15000,30000]){
+   await new Promise(resolve=>setTimeout(resolve,delay))
+   if(menuMatches(await bot('getChatMenuButton'),url))break
+   if(delay===30000)throw new Fault('telegram')
   }
-  console.info('Menu comparison '+menuInfo(before)+' -> '+menuInfo(saved)+' expected '+menuInfo({web_app:{url}}))
-  if(!menuMatches(saved,url))throw new Fault('telegram')
  }
- console.info('FunPay default menu verified 416a340')
+ console.info('FunPay verified menu /index.html?v=416a340')
  return true
 }
 function ensureDefaultMenu(){
  if(!defaultCheck)defaultCheck=refreshDefaultMenu().catch(()=>{
-  defaultCheck=null
+  setTimeout(()=>{defaultCheck=null},60000)
   console.warn('FunPay default menu sync failed')
   return false
  })
  return defaultCheck
 }
 async function refreshChatMenu(chat_id){
- const synced=await ensureDefaultMenu()
+ const synced=await Promise.race([ensureDefaultMenu(),new Promise(resolve=>setTimeout(()=>resolve(false),3500))])
  const current=await bot('getChatMenuButton',{chat_id})
  if(current.type==='commands'||(synced&&current.type==='default'))return
  if(menuMatches(current,launchUrl()))return
@@ -208,7 +200,6 @@ export async function handler(request){
  if(globalThis.EdgeRuntime?.waitUntil&&env('TELEGRAM_BOT_TOKEN'))globalThis.EdgeRuntime.waitUntil(ensureDefaultMenu())
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(request.method==='GET'){
-  if(globalThis.EdgeRuntime?.waitUntil&&env('TELEGRAM_BOT_TOKEN'))await ensureDefaultMenu()
   const ready=Boolean(env('TELEGRAM_BOT_TOKEN'))
   const username=ready&&url.searchParams.get('public')==='bot'?await getBot().catch(()=>null):null
   if(ready&&url.searchParams.get('public')==='bot'){
