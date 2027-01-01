@@ -1,13 +1,13 @@
-// Clean profile menu
+// Force clean profile menu
 setTimeout(() => {
   if (typeof profile === 'function') {
     const orig = profile;
     window.profile = function(){
       let html = orig();
-      html = html.replace(/menu\('ton-wallet'[^)]*\)/g, '');
-      html = html.replace(/menu\('notify'[^)]*\)/g, '');
-      html = html.replace(/menu\('appearance'[^)]*\)/g, '');
-      html = html.replace(/menu\('fullscreen'[^)]*\)/g, '');
+      html = html.replace(/menu\('ton-wallet','vault','TON-кошелёк','Связать кошелёк · без переводов'\)/g, '');
+      html = html.replace(/menu\('notify','bell','Уведомления бота'[^)]*\)/g, '');
+      html = html.replace(/menu\('appearance','surface','Оформление','Фон и анимация'\)/g, '');
+      html = html.replace(/menu\('fullscreen','scan','На весь экран','Повторить запрос в Telegram'\)/g, '');
       return html;
     };
   }
@@ -22,4 +22,4 @@ setTimeout(() => {
       return origExplain(which);
     };
   }
-}, 600);
+}, 800);
