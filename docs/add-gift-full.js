@@ -1,75 +1,25 @@
-// Full add-gift modal
-setTimeout(() => {
-  // Change button text to "Как добавить подарок?"
-  document.querySelectorAll('[data-do="add-gift"]').forEach(btn => {
-    const strong = btn.querySelector('strong');
-    if (strong) strong.textContent = 'Как добавить подарок?';
-  });
-
-  document.addEventListener('click', e => {
-    if (!e.target.closest('[data-do="add-gift"]')) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const u = (typeof getTransferUser === 'function') ? getTransferUser() : 'notscalt';
-
-    const gifts = (typeof inventoryArt !== 'undefined' ? inventoryArt : []).slice(0,8).map(a => {
-      const i = inventoryArt.findIndex(x => x.slug === a.slug);
-      return `<i class="art nft c${i}" style="width:64px;height:64px;border-radius:18px;margin:0 6px"></i>`;
-    }).join('');
-
-    const html = `
-      <style>
-        #giftSheet{border:none;color:inherit;position:fixed;inset:auto 0 0;margin:auto auto 0;padding:0 20px max(18px,env(safe-area-inset-bottom));width:min(100%,460px);max-width:100%;max-height:98dvh;border-radius:30px 30px 0 0;box-shadow:0 0 65px #19396025;overflow-x:hidden;background:#fff;z-index:9999}
-        #giftSheet[open]{animation:up .42s cubic-bezier(.17,.9,.29,1.03)}
-        #giftSheet::backdrop{background:#20395f59;backdrop-filter:blur(8px)}
-        @keyframes up{from{transform:translateY(100%)}}
-        #giftSheet header{height:64px;display:flex;align-items:center;justify-content:space-between;padding-top:9px;position:relative}
-        #giftSheet header:before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;background:#dce3ed;border-radius:9px}
-        #giftSheet header button{width:34px;height:34px;color:#596a83;background:#f0f4f9;border:none;border-radius:50%;display:grid;place-items:center;cursor:pointer}
-        #giftSheet h1{font-size:23px;letter-spacing:-1px;margin:0}
-        .gHero{position:relative;height:clamp(140px,26dvh,240px);margin:0 -20px;overflow:hidden;background:radial-gradient(ellipse,#cbe6ff 0,#e8f5ff 46%,white 74%)}
-        .gWall{position:absolute;inset:-35px -10px;display:grid;align-content:center;gap:9px;transform:rotate(-10deg);opacity:.83}
-        .gLine{display:flex;width:max-content;animation:flow 47s linear infinite}
-        .gLine:nth-child(2){animation:flow 55s linear reverse infinite;margin-left:-120px}
-        .gLine i{width:clamp(48px,8dvh,74px);aspect-ratio:1;border-radius:24%;margin-right:10px}
-        @keyframes flow{to{transform:translateX(-50%)}}
-        .gHero:after{content:"";position:absolute;inset:0;background:linear-gradient(white,transparent 28% 70%,white),radial-gradient(ellipse 48% 95%,#fff 22%,#f0f8ffeb 44%,transparent 80%);z-index:1}
-        .gBunny{position:relative;z-index:2;height:96%;aspect-ratio:440/600;overflow:hidden;margin:auto;animation:float 3.6s ease-in-out infinite}
-        @keyframes float{50%{transform:translateY(4%)}}
-        .gSteps{list-style:none;padding:0;margin:19px 0;display:grid;gap:17px}
-        .gSteps li{display:flex;gap:13px;align-items:center;position:relative}
-        .gSteps li i{display:grid;place-items:center;flex:none;width:41px;height:41px;background:#edf6ff;border-radius:14px;color:#127aff}
-        .gSteps li b{font-size:16px}
-        .gSteps li p{margin:4px 0 0;color:#60728a;font-size:14px;line-height:1.32}
-        .gCta{width:100%;border-radius:17px;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(112deg,#179aff,#1566ee);color:white;height:54px;box-shadow:0 7px 15px #1375fd26;font-size:17px;font-weight:600;text-decoration:none}
-      </style>
-      <dialog id="giftSheet">
-        <header><h1>Добавить подарок</h1><button type="button" id="giftClose" aria-label="Закрыть">×</button></header>
-        <div class="gHero"><div class="gWall"><div class="gLine">${gifts}${gifts}</div><div class="gLine">${gifts}${gifts}</div></div>
-          <div class="gBunny">${typeof bot==='function'?bot('happy'):''}</div>
-        </div>
-        <div style="text-align:center;margin:12px 0">
-          <div style="font-size:15px;color:#596e8a">Передай подарок на</div>
-          <div style="font-size:22px;font-weight:700;color:#1680ff">@${u}</div>
-        </div>
-        <ol class="gSteps">
-          <li><i>${typeof ic==='function'?ic('profile',20):'1'}</i><div><b>Открой профиль</b><p>В Telegram</p></div></li>
-          <li><i>${typeof ic==='function'?ic('swap',20):'2'}</i><div><b>Найди подарок</b><p>И нажми «Передать»</p></div></li>
-          <li><i>${typeof ic==='function'?ic('check',20):'3'}</i><div><b>Введи @${u}</b><p>И подтверди</p></div></li>
-        </ol>
-        <a class="gCta" href="https://t.me/${u}" target="_blank">Передать подарок</a>
-      </dialog>
-    `;
-    const wrap = document.createElement('div');
-    wrap.innerHTML = html;
-    document.body.appendChild(wrap);
-    const sheet = wrap.querySelector('dialog');
-    const closeBtn = wrap.querySelector('#giftClose');
-    sheet.showModal();
-    closeBtn.onclick = () => { sheet.close(); wrap.remove(); };
-    sheet.addEventListener('close', () => wrap.remove());
-    sheet.addEventListener('click', ev => {
-      if (ev.target === sheet) { sheet.close(); wrap.remove(); }
-    });
-  });
-}, 500);
+'use strict';
+// FunPay gift-transfer panel. The existing app screens and server actions are untouched.
+(()=>{
+const sheetCSS="\n#funpayGiftSheet{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:auto auto 0;border:0;padding:0;width:min(100%,460px);max-width:100%;max-height:96dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;background:radial-gradient(ellipse 76% 230px at 85% 0%,#b7e1ff,transparent),linear-gradient(#eff7ff,#fff 240px);box-shadow:0 4px 70px #173d6725;color:#14253d;font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;z-index:99999;scrollbar-width:none}\n#funpayGiftSheet *{box-sizing:border-box}\n#funpayGiftSheet::-webkit-scrollbar{display:none}\n#funpayGiftSheet::backdrop{background:rgba(23,48,81,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}\n#funpayGiftSheet[open]{animation:fpGiftSlide .4s cubic-bezier(.2,.85,.23,1) both}\n@keyframes fpGiftSlide{from{opacity:.65;transform:translateY(80px)}to{opacity:1;transform:translateY(0)}}\n#funpayGiftSheet .fpGiftInner{padding:0 20px max(20px,env(safe-area-inset-bottom,20px))}\n#funpayGiftSheet .fpGiftTop{height:60px;display:flex;align-items:center;justify-content:space-between;position:relative}\n#funpayGiftSheet .fpGiftTop::before{content:\"\";position:absolute;width:38px;height:4px;border-radius:3px;background:#b7cde6;top:7px;left:calc(50% - 19px)}\n#funpayGiftSheet .fpGiftProgress{display:flex;align-items:center;gap:5px;color:#1f65bf;font-weight:700;font-size:12px}\n#funpayGiftSheet .fpGiftProgress i{display:block;width:22px;height:5px;border-radius:20px;background:#1678eb}\n#funpayGiftSheet .fpGiftProgress i:nth-child(2){background:#d1e3f5;margin-right:6px}\n#funpayGiftSheet.fpStepTwo .fpGiftProgress i:nth-child(2){background:#1678eb}\n#funpayGiftSheet .fpGiftClose{width:34px;height:34px;display:grid;place-items:center;background:#fff9;border:1px solid #dceaf8;border-radius:100%;color:#35547a;cursor:pointer}\n#funpayGiftSheet button,#funpayGiftSheet a{font-family:inherit}\n#funpayGiftSheet .fpGiftBanner{display:flex;align-items:center;height:clamp(108px,16dvh,151px);position:relative;isolation:isolate;margin-bottom:13px}\n#funpayGiftSheet .fpGiftBanner h1{position:relative;z-index:2;font-size:clamp(25px,7vw,34px);line-height:1.05;letter-spacing:-1.05px;font-weight:760;color:#132c4c;max-width:55%;margin:0}\n#funpayGiftSheet .fpGiftRain{position:absolute;inset:-12px -20px;overflow:hidden;z-index:-1;-webkit-mask-image:linear-gradient(transparent,#000 20% 78%,transparent);mask-image:linear-gradient(transparent,#000 20% 78%,transparent)}\n#funpayGiftSheet .fpGiftRain::after{content:\"\";position:absolute;inset:0;background:linear-gradient(90deg,#edf7fff0 0%,#eff9ffbd 34%,#eff9ff22 67%,transparent)}\n#funpayGiftSheet .fpGiftDrop{position:absolute;top:-44px;left:var(--x);width:var(--s);opacity:.85;animation:fpGiftFall var(--d) linear var(--delay) infinite;filter:drop-shadow(0 3px 2px #194eb62b)}\n#funpayGiftSheet .fpGiftDrop svg{width:100%;height:auto;display:block}\n@keyframes fpGiftFall{from{transform:translateY(-35px) rotate(-18deg)}to{transform:translateY(230px) rotate(30deg)}}\n#funpayGiftSheet .fpGiftBunny{position:absolute;right:0;bottom:-11px;z-index:1;width:44%;height:115%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 9px #1860af23);animation:fpGiftFloat 3.5s ease-in-out infinite}\n@keyframes fpGiftFloat{50%{transform:translateY(4px)}}\n#funpayGiftSheet .fpGiftAssurance{border:1px solid #d5e6f7;border-radius:20px;background:#fff;box-shadow:0 9px 27px #326ba10d;overflow:hidden;animation:fpGiftEnter .45s cubic-bezier(.2,.72,.24,1) both}\n@keyframes fpGiftEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}\n#funpayGiftSheet .fpGiftAssuranceHero{display:flex;align-items:flex-start;gap:12px;padding:17px 16px 16px;background:linear-gradient(128deg,#e5f3ff 0%,#f1f8ff 67%,#f9fcff 100%);border-bottom:1px solid #d8e8f7}\n#funpayGiftSheet .fpGiftShield{flex:none;display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:linear-gradient(145deg,#1679ed,#1059c8);color:white;box-shadow:0 5px 12px #1975de24}\n#funpayGiftSheet .fpGiftShield svg{width:25px;height:25px}\n#funpayGiftSheet .fpGiftAssuranceHeading{flex:1;min-width:0}\n#funpayGiftSheet .fpGiftEyebrow{display:flex;align-items:center;gap:6px;margin:1px 0 5px;color:#2579bb;font-size:10px;font-weight:760;letter-spacing:.8px}\n#funpayGiftSheet .fpGiftEyebrow svg{width:15px;height:15px}\n#funpayGiftSheet .fpGiftAssurance h2{margin:0 0 7px;color:#113d73;font-weight:770;font-size:18.7px;line-height:1.17;letter-spacing:-.52px}\n#funpayGiftSheet .fpGiftAssurance p{margin:0;color:#536f8d;font-size:12.9px;line-height:1.4}\n#funpayGiftSheet .fpGiftSteps{padding:3px 15px}\n#funpayGiftSheet .fpGiftStep{display:flex;align-items:center;gap:12px;padding:11px 0}\n#funpayGiftSheet .fpGiftStep+.fpGiftStep{border-top:1px solid #edf1f7}\n#funpayGiftSheet .fpGiftNumber{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:#ecf5ff;color:#2476d5;font-size:11px;font-weight:800}\n#funpayGiftSheet .fpGiftStep b{display:block;color:#223d5d;font-size:13.6px;line-height:1.2;font-weight:710}\n#funpayGiftSheet .fpGiftStep p{margin-top:3px;font-size:11.9px;color:#687f98;line-height:1.3}\n#funpayGiftSheet .fpGiftCta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin-top:13px;padding:11px 16px;color:#fff;background:linear-gradient(112deg,#179aff,#1566ee);border:0;border-radius:16px;box-shadow:0 7px 15px #1375fd26;text-decoration:none;font-size:16px;font-weight:680;cursor:pointer}\n#funpayGiftSheet .fpGiftCta svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n#funpayGiftSheet .fpGiftGuide{animation:fpGiftEnter .35s ease both}\n#funpayGiftSheet .fpGiftGuide ol{margin:3px 0 9px;padding:0;list-style:none}\n#funpayGiftSheet .fpGiftGuide li{display:flex;align-items:flex-start;gap:12px;padding:14px 0}\n#funpayGiftSheet .fpGiftGuide li+li{border-top:1px solid #edf1f7}\n#funpayGiftSheet .fpGiftGuide li i{font-style:normal;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#eaf3ff;color:#1974e9;font-size:14px;font-weight:750}\n#funpayGiftSheet .fpGiftGuide li b{display:block;font-size:15px;color:#1b3555}\n#funpayGiftSheet .fpGiftGuide li p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#667c93}\n#funpayGiftSheet .fpGiftRecipient{color:#1675df;font-weight:730}\n#funpayGiftSheet [hidden]{display:none!important}\n@media(max-height:700px){#funpayGiftSheet .fpGiftTop{height:48px}#funpayGiftSheet .fpGiftBanner{height:90px;margin-bottom:9px}#funpayGiftSheet .fpGiftAssuranceHero{padding:12px 12px 11px;gap:10px}#funpayGiftSheet .fpGiftShield{width:39px;height:39px}#funpayGiftSheet .fpGiftAssurance h2{font-size:17px;margin-bottom:4px}#funpayGiftSheet .fpGiftStep{padding:8px 0}#funpayGiftSheet .fpGiftAssurance p{font-size:11.5px}#funpayGiftSheet .fpGiftStep b{font-size:12.6px}#funpayGiftSheet .fpGiftStep p{font-size:11px}#funpayGiftSheet .fpGiftCta{min-height:46px}}\n@media(min-width:550px){#funpayGiftSheet{inset:0;margin:auto;border-radius:28px;max-height:min(710px,95dvh)}}\n@media(prefers-reduced-motion:reduce){#funpayGiftSheet[open],#funpayGiftSheet .fpGiftDrop,#funpayGiftSheet .fpGiftBunny,#funpayGiftSheet .fpGiftAssurance,#funpayGiftSheet .fpGiftGuide{animation:none!important}}\n";
+const sheetHTML="\n<dialog id=\"funpayGiftSheet\" aria-labelledby=\"fpGiftTitle\">\n<div class=\"fpGiftInner\">\n  <header class=\"fpGiftTop\"><div class=\"fpGiftProgress\"><i></i><i></i><strong id=\"fpGiftStage\">Шаг 1 из 2</strong></div><button type=\"button\" class=\"fpGiftClose\" id=\"fpGiftClose\" aria-label=\"Закрыть\"><svg viewBox=\"0 0 24 24\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 5l14 14M19 5 5 19\"/></svg></button></header>\n  <div class=\"fpGiftBanner\"><h1 id=\"fpGiftTitle\">Перед передачей</h1><div class=\"fpGiftRain\" aria-hidden=\"true\">__RAIN__</div><img class=\"fpGiftBunny\" src=\"assets/seated.webp\" alt=\"\" aria-hidden=\"true\"></div>\n  <section id=\"fpGiftRisk\" class=\"fpGiftAssurance\" aria-labelledby=\"fpGiftAssuranceTitle\">\n    <div class=\"fpGiftAssuranceHero\"><span class=\"fpGiftShield\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 2.5 20 6v5.2c0 5.1-3.4 8.5-8 10.3-4.6-1.8-8-5.2-8-10.3V6l8-3.5Z\"/><path d=\"m8.4 11.8 2.4 2.5 4.9-5\"/></svg></span><div class=\"fpGiftAssuranceHeading\">\n      <div class=\"fpGiftEyebrow\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"9\" fill=\"#16a26f\"/><path d=\"m5.5 10.1 2.9 2.8 5.9-6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>ЗАЩИТА СДЕЛКИ</div>\n      <h2 id=\"fpGiftAssuranceTitle\">Гарантия безопасной сделки</h2>\n      <p>После подтверждения приёма подарок хранится у сервиса до завершения обмена.</p>\n    </div></div>\n    <div class=\"fpGiftSteps\">\n      <div class=\"fpGiftStep\"><span class=\"fpGiftNumber\">01</span><div><b>Проверь получателя</b><p>Сверь аккаунт передачи с данными сделки.</p></div></div>\n      <div class=\"fpGiftStep\"><span class=\"fpGiftNumber\">02</span><div><b>Подарок под защитой</b><p>После приёма он остаётся на хранении до обмена.</p></div></div>\n      <div class=\"fpGiftStep\"><span class=\"fpGiftNumber\">03</span><div><b>Завершение или возврат</b><p>При отмене обмена можно запросить возврат подарка.</p></div></div>\n    </div>\n  </section>\n  <button type=\"button\" class=\"fpGiftCta\" id=\"fpGiftNext\">Понятно <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></button>\n  <div id=\"fpGiftGuide\" class=\"fpGiftGuide\" hidden><ol>\n    <li><i>1</i><div><b>Открой свои подарки</b><p>Нажми кнопку внизу или открой «Подарки» в своём профиле Telegram.</p></div></li>\n    <li><i>2</i><div><b>Выбери подарок</b><p>Открой его карточку и нажми «Передать».</p></div></li>\n    <li><i>3</i><div><b>Проверь имя получателя</b><p>Сверь <span class=\"fpGiftRecipient\" id=\"fpGiftRecipient\">@notscalt</span> по буквам. Подтверждай только при полном совпадении.</p></div></li>\n  </ol><a class=\"fpGiftCta\" href=\"tg://settings/my-profile/gifts\" id=\"fpGiftTelegram\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"fill:currentColor;stroke:none\"><path d=\"M2 11 21 3Q23 2 22 6L19 20Q18 22 16 20L10 16Q9 15 11 13L18 7 8 13Q7 14 5 13L2 12Q1 11.5 2 11\"/></svg>Открыть подарки в Telegram</a></div>\n</div></dialog>";
+const giftIcon="<svg viewBox=\"0 0 60 60\" aria-hidden=\"true\"><rect x=\"8\" y=\"24\" width=\"44\" height=\"32\" rx=\"5\" fill=\"#338af8\"/><path d=\"M25 24h10v32H25z\" fill=\"#edfaff\"/><path d=\"M29 18C3 19 15-7 29 18ZM31 18C57 19 45-7 31 18Z\" stroke=\"#2d7be4\" stroke-width=\"4.5\" fill=\"none\"/><rect x=\"4\" y=\"17\" width=\"52\" height=\"13\" rx=\"4\" fill=\"#70c7ff\"/><path d=\"M25 17h10v13H25z\" fill=\"#fff\"/></svg>";
+function rain(){return Array.from({length:14},(_,i)=>{const x=(i*19+7)%101;const s=24+(i%4)*5;const d=3.4+(i%5)*.55;const delay=-i*.81;const hues=['','hue-rotate(55deg)','hue-rotate(130deg)','hue-rotate(240deg)'];return '<span class="fpGiftDrop" style="--x:'+x+'%;--s:'+s+'px;--d:'+d+'s;--delay:'+delay+'s;filter:'+hues[i%4]+'">'+giftIcon+'</span>'}).join('')}
+function openGift(){
+ if(document.getElementById('funpayGiftSheet'))return;
+ if(!document.getElementById('fpGiftStyles')){const style=document.createElement('style');style.id='fpGiftStyles';style.textContent=sheetCSS;document.head.appendChild(style)}
+ document.body.insertAdjacentHTML('beforeend',sheetHTML.replace('__RAIN__',rain()));
+ const sheet=document.getElementById('funpayGiftSheet');
+ const recipient=document.getElementById('fpGiftRecipient');
+ const raw=(typeof getTransferUser==='function'?getTransferUser():'notscalt');
+ const username=/^[a-zA-Z0-9_]{5,32}$/.test(raw)?raw:'notscalt';
+ recipient.textContent='@'+username;
+ const close=()=>sheet.close();
+ document.getElementById('fpGiftClose').addEventListener('click',close);
+ document.getElementById('fpGiftNext').addEventListener('click',()=>{sheet.classList.add('fpStepTwo');document.getElementById('fpGiftStage').textContent='Шаг 2 из 2';document.getElementById('fpGiftTitle').textContent='Как передать подарок';document.getElementById('fpGiftRisk').hidden=true;document.getElementById('fpGiftNext').hidden=true;document.getElementById('fpGiftGuide').hidden=false;sheet.scrollTop=0});
+ sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+ sheet.addEventListener('close',()=>sheet.remove(),{once:true});
+ sheet.showModal();
+}
+document.addEventListener('click',e=>{const target=e.target.closest('[data-do="add-gift"]');if(!target)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openGift()},true);
+})();
