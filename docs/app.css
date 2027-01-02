@@ -168,3 +168,45 @@ article[data-current=home] header .round{width:38px;height:38px;background:#fff;
  .liveGiftTile>.giftLottie{display:none!important}
  .liveGiftTile>.jewel{visibility:visible!important}
 }
+
+/* Compact, centered gift comparison in the recent-exchange dialog. */
+.fpCompactDeal .pairBox{
+ display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);
+ gap:7px;align-items:center;text-align:center;
+ margin:6px 0 15px;padding:19px 11px 18px;
+ background:linear-gradient(145deg,var(--light),var(--soft));
+ border-radius:22px;min-width:0;overflow:hidden;
+}
+.fpCompactDeal .pairBox .fpCompactAsset{
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:flex-start;min-width:0;width:100%;gap:0;
+}
+.fpCompactDeal .pairBox .liveGiftTile{
+ --compactSize:clamp(64px,19vw,90px);
+ width:var(--compactSize);height:var(--compactSize);
+ margin:0 auto 11px;max-width:100%;
+}
+.fpCompactDeal .pairBox .fpCompactAsset>strong{
+ display:block;width:100%;min-width:0;
+ font-size:clamp(.92rem,4.35vw,1.1rem);
+ font-weight:690;line-height:1.18;letter-spacing:-.03em;
+ text-align:center;overflow-wrap:anywhere;
+}
+.fpCompactDeal .pairBox .fpCompactAsset>small{
+ margin:5px 0 0;font-size:.84rem;line-height:1.2;
+ color:var(--muted);font-variant-numeric:tabular-nums;
+}
+.fpCompactDeal .pairBox .fpCompactPrice{
+ display:inline-block;margin-top:12px;
+ padding:7px 11px;border-radius:15px;
+ background:#fff;color:var(--accent);
+ font-size:.86rem;font-weight:700;line-height:1.2;
+ white-space:nowrap;
+}
+.fpCompactDeal .pairBox>svg{align-self:center;width:22px;height:22px;color:var(--accent)}
+.fpCompactDeal>.btn{margin-top:12px}
+@media(max-width:360px){
+ .fpCompactDeal .pairBox{padding:16px 7px;gap:4px;grid-template-columns:minmax(0,1fr) 23px minmax(0,1fr)}
+ .fpCompactDeal .pairBox .fpCompactPrice{padding:6px 8px;font-size:.8rem}
+ .fpCompactDeal .pairBox .liveGiftTile{--compactSize:60px}
+}
