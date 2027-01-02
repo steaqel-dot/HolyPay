@@ -139,3 +139,8 @@ article[data-current=home] header .round{width:38px;height:38px;background:#fff;
  article[data-current=home] .premiumWave{left:0;width:100%;border-radius:0 0 28px 28px}
  article[data-current=home] .wrap header{padding-inline:20px}
 }
+
+/* Branded cap for the sad bunny in the empty gift inventory only. */
+.orbitBot.fpCapMascot{position:relative;isolation:isolate}
+.orbitBot.fpCapMascot .bunny{position:relative;z-index:1}
+.orbitBot.fpCapMascot .fpFunPayCap{position:absolute;z-index:2;pointer-events:none;display:block;left:52%;top:18%;width:55%;height:auto;max-width:130px;transform:translateX(-50%) rotate(-7deg);transform-origin:50% 78%;filter:drop-shadow(0 4px 3px rgba(4,37,98,.2))}
