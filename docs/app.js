@@ -131,9 +131,9 @@ function go(k){
 const empty=(title,description,cta)=>`<section class="intro"><div class="orbitBot">${bot('sad')}</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${cta}</section>`
 function vault(){
  let title='<div class="line top"><h1>Хранилище</h1>'+textBtn('sync','Обновить')+'</div>'
- if(!state.gifts.length)return title+empty('Хранилище пусто','Обнови список коллекционных подарков из своего профиля Telegram.',btn('sync','Мои подарки','box'))+menu('storage','info','Как добавляются подарки','Без передачи на сторонний аккаунт')
+ if(!state.gifts.length)return title+empty('Хранилище пусто','Здесь появятся твои подарки для обмена.',btn('add-gift','Добавить подарок','box'))+btn('sync','Обновить подарки','vault','secondary')+menu('storage','info','Как добавляются подарки','Справка по хранилищу')
  return title+`<section class="balance"><div><small>Подарков</small><b>${state.gifts.length}</b></div><div><small>Доступно</small><b>${available().length}</b></div><div><small>В резерве</small><b>${state.gifts.length-available().length}</b></div></section>
-  <small>Обновлено ${when(state.me.synced)}</small><div class="grid">${state.gifts.map(g=>`<button class="collect" data-do="gift:${esc(g.slug)}">${jewel(g.slug)}<strong>${esc(slugName(g.slug))}</strong><small>${esc(g.model)}</small><span class="badge ${g.locked?'reserved':''}">${g.locked?'В резерве':'Доступен'}</span></button>`).join('')}</div>`+btn('create','Создать сделку','swap')+menu('storage','info','Как добавляются подарки','Что видит FunPay')
+  <small>Обновлено ${when(state.me.synced)}</small><div class="grid">${state.gifts.map(g=>`<button class="collect" data-do="gift:${esc(g.slug)}">${jewel(g.slug)}<strong>${esc(slugName(g.slug))}</strong><small>${esc(g.model)}</small><span class="badge ${g.locked?'reserved':''}">${g.locked?'В резерве':'Доступен'}</span></button>`).join('')}</div>`+btn('create','Создать сделку','swap')+btn('add-gift','Добавить подарок','box','secondary')+menu('storage','info','Как добавляются подарки','Что видит FunPay')
 }
 function dealsPage(){
  let title='<div class="line top"><h1>Мои сделки</h1>'+textBtn('reload','Обновить')+'</div>'
