@@ -102,20 +102,23 @@ function moneyIcon(item){
 function sideHTML(item,isMoney){
  const icon=isMoney?moneyIcon(item):animatedArtFor(item);
  const price=fmtAmount(item.ton);
- return '<div style="min-width:0;overflow-wrap:anywhere">'+icon+
- '<strong>'+esc(item.name)+'</strong><small style="display:block;color:var(--muted)">'+esc(item.sub)+'</small>'+
- '<span style="display:inline-block;margin-top:10px;padding:5px 10px;border-radius:16px;background:#fff;color:var(--accent);font-size:.83rem;font-weight:650">'+(isMoney?'≈ ':'')+esc(price)+' TON</span></div>';
+ return '<div class="fpCompactAsset">'+icon+
+  '<strong>'+esc(item.name)+'</strong>'+
+  '<small>'+esc(item.sub)+'</small>'+
+  '<span class="fpCompactPrice">'+(isMoney?'≈ ':'')+esc(price)+' TON</span></div>';
 }
-function showDealCard(d,age){
- const links=[d.left,d.right].filter(x=>x.key).map(g=>'<a href="https://fragment.com/gift/'+encodeURIComponent(g.key)+'" target="_blank" rel="noopener noreferrer" style="display:inline-flex;margin:8px 12px 0 0;color:var(--accent);font-size:.88rem">'+esc(g.name)+' '+esc(g.sub)+' ↗</a>').join('');
- const difference=(100*Math.abs(d.left.ton-d.right.ton)/Math.min(d.left.ton,d.right.ton)).toLocaleString('ru-RU',{maximumFractionDigits:2});
- const body='<div class="pairBox" style="grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);background:linear-gradient(145deg,var(--light),var(--soft));padding:18px 8px">'+
- sideHTML(d.left,false)+ic('swap',24)+sideHTML(d.right,!!d.right.money)+'</div>'+
- '<div style="margin:15px 2px 5px;font-size:.88rem;color:var(--muted)">В подборке · '+relativeAge(age)+' · Разница цен '+difference+'%</div>'+
- '<div style="margin-bottom:14px">'+links+'</div>'+
- '<p style="font-size:.83rem;margin:10px 2px 15px">Это подобранная пара лотов по ценам на 2 января 2027 года, а не подтверждённый завершённый обмен.</p>'+
- btn('create','Начать сделку','swap')+btn('close','Закрыть','','plain');
- if(typeof modal==='function')modal('Обмен',body,d.ref);
+function showDealCard(d){
+ // Keep only the exchange comparison and its primary action.
+ const body='<div class="fpCompactDeal"><div class="pairBox">'+
+  sideHTML(d.left,false)+ic('swap',24)+sideHTML(d.right,!!d.right.money)+
+  '</div>'+btn('create','Начать сделку','swap')+'</div>';
+ if(typeof modal==='function'){
+  modal('Обмен',body,d.ref);
+  // Play animated gifts inside the dialog as well as in the feed.
+  if(typeof window.lottie!=='undefined' && !reducedGiftMotion?.matches){
+   document.querySelectorAll('.sheet .fpCompactDeal .liveGiftTile').forEach(node=>void startGiftTile(node));
+  }
+ }
 }
 function exchangeLine(d,age){
  const l=animatedArtFor(d.left),r=d.right.money?moneyIcon(d.right):animatedArtFor(d.right);
@@ -128,10 +131,10 @@ function renderLiveDeals(){
  const el=document.getElementById('feed');if(!el)return;
  const minute=elapsedMinutes();
  const newest=minute%exampleDeals.length;
- const selected=Array.from({length:5},(_,age)=>({d:exampleDeals[(newest-age+exampleDeals.length)%exampleDeals.length],age}));
+ const selected=Array.from({length:3},(_,age)=>({d:exampleDeals[(newest-age+exampleDeals.length)%exampleDeals.length],age}));
  const title=(typeof state!=='undefined'&&state.me)?'Последние сделки':'С чего начать';
  el.innerHTML=(typeof section==='function'?section(title,''):'<h2>'+title+'</h2>')+
- '<p style="font-size:.79rem;color:var(--muted);margin:3px 0 10px">Подборка вариантов обмена · 30 пар по ценам 02.01.2027</p>'+
+
  '<div class="recentFeed">'+selected.map(({d,age})=>exchangeLine(d,age)).join('')+'</div>';
  el.querySelectorAll('[data-deal]').forEach(button=>button.addEventListener('click',()=>{
   const item=selected.find(x=>x.d.ref===button.dataset.deal);
