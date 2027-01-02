@@ -63,8 +63,10 @@ const active=d=>openPhases.includes(d.phase)
 const available=()=>state.gifts.filter(g=>!g.locked)
 const alias=()=>state.me?(state.me.handle?'@'+state.me.handle:state.me.name):'в FunPay'
 const isDemo=s=>typeof s==='string'&&/^demo-pepe-[a-f0-9]{10}$/.test(s)
-const slugName=s=>isDemo(s)?'Демо · Plush Pepe #'+s.slice(-10):s?(inventoryArt.find(a=>a.slug===s)?.name||state.gifts.find(g=>g.slug===s)?.title||s.split('-')[0].replace(/^./,c=>c.toUpperCase()))+' #'+s.split('-').at(-1):'Встречный подарок'
+const demoNumber=s=>parseInt(s.slice(-4),16)
+const slugName=s=>isDemo(s)?'Демо · Plush Pepe #'+demoNumber(s):s?(inventoryArt.find(a=>a.slug===s)?.name||state.gifts.find(g=>g.slug===s)?.title||s.split('-')[0].replace(/^./,c=>c.toUpperCase()))+' #'+s.split('-').at(-1):'Встречный подарок'
 function jewel(slug){
+ if(isDemo(slug))return '<i class="jewel vPepe vP'+[1,2,3][parseInt(slug.slice(-9,-8),16)%3]+'" aria-hidden="true"></i>'
  const i=inventoryArt.findIndex(g=>g.slug===slug)
  return '<i class="jewel" aria-hidden="true">'+(i===-1?ic(slug?'box':'question',24):'<i class="art nft c'+i+'"></i>')+'</i>'
 }
@@ -131,11 +133,25 @@ function go(k){
 }
 const fpFunPayCap="<svg class=\"fpFunPayCap\" viewBox=\"0 0 160 100\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"fpCapCrown\" x1=\"26\" y1=\"20\" x2=\"134\" y2=\"73\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#268aff\"/><stop offset=\".5\" stop-color=\"#145fd3\"/><stop offset=\"1\" stop-color=\"#073a99\"/></linearGradient><linearGradient id=\"fpCapPeak\" x1=\"20\" y1=\"72\" x2=\"148\" y2=\"88\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#1d69d5\"/><stop offset=\"1\" stop-color=\"#092a80\"/></linearGradient></defs><path d=\"M25 65C19 43 33 22 61 16c33-8 67 4 76 32l2 18c-36 11-74 12-114-1Z\" fill=\"url(#fpCapCrown)\"/><path d=\"M32 56c29-8 76-9 104 1\" stroke=\"#8fc9ff\" stroke-opacity=\".65\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"m73 34 11-13 11 13-11 13-11-13Z\" fill=\"#eaf7ff\"/><path d=\"m83 47 11-13 11 13-11 13-11-13Z\" fill=\"#72b8ff\"/><path d=\"M25 65c33-11 82-11 114 0 15 3 24 10 13 17-21 12-90 17-134 4C4 82 10 71 25 65Z\" fill=\"url(#fpCapPeak)\"/><path d=\"M25 65c33-11 82-11 114 0\" stroke=\"#94cbff\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>";
 const empty=(title,description,cta,withFunPayCap=false)=>`<section class="intro"><div class="orbitBot${withFunPayCap?' fpCapMascot':''}">${bot('sad')}${withFunPayCap?fpFunPayCap:''}</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${cta}</section>`
+let vaultView='all'
+function vaultTile(g){
+ const demo=isDemo(g.slug)
+ const title=demo?'Plush Pepe':inventoryArt.find(a=>a.slug===g.slug)?.name||g.title||g.slug.split('-')[0]
+ const number=demo?demoNumber(g.slug):g.slug.split('-').at(-1)
+ return `<button class="vTile" data-do="gift:${esc(g.slug)}">
+  <span class="vCover">${jewel(g.slug)}${demo?'<span class="vDemo">Демо</span>':''}${g.locked?'<span class="vLock" aria-label="В резерве">'+ic('lock',14)+'</span>':''}</span>
+  <span class="vMeta"><span><strong>${esc(title)}</strong><small>#${esc(number)}</small></span><i>${ic('next',16)}</i></span>
+ </button>`
+}
 function vault(){
- let title='<div class="line top"><h1>Хранилище</h1>'+textBtn('sync','Обновить')+'</div>'
- if(!state.gifts.length)return title+empty('Хранилище пусто','Здесь появятся твои подарки для обмена.','',true)+menu('add-gift','box','Как добавить подарок?','Инструкция')+btn('sync','Обновить подарки','vault','secondary')
- return title+`<section class="balance"><div><small>Подарков</small><b>${state.gifts.length}</b></div><div><small>Доступно</small><b>${available().length}</b></div><div><small>В резерве</small><b>${state.gifts.length-available().length}</b></div></section>
-  <small>${!state.me.synced&&state.gifts.some(g=>isDemo(g.slug))?'Демо-подарки':'Обновлено '+when(state.me.synced)}</small><div class="grid">${state.gifts.map(g=>`<button class="collect" data-do="gift:${esc(g.slug)}">${jewel(g.slug)}<strong>${esc(slugName(g.slug))}</strong><small>${esc(g.model)}</small><span class="badge ${g.locked?'reserved':''}">${g.locked?'В резерве':'Доступен'}</span></button>`).join('')}</div>`+btn('create','Создать сделку','swap')+menu('add-gift','box','Как добавить подарок?','Инструкция')+menu('storage','info','Как добавляются подарки','Что видит FunPay')
+ const total=state.gifts.length, free=available().length
+ const tabs=[['all','Все',total],['free','Доступно',free],['held','В резерве',total-free]]
+ const shown=state.gifts.filter(g=>vaultView==='all'||Boolean(g.locked)===(vaultView==='held'))
+ const title=`<div class="vTitle"><h1>Хранилище</h1><button aria-label="Обновить" data-do="sync"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8.1 8.1 0 1 0-.8 6M20 4v6h-6"/></svg></button><button aria-label="Как добавить подарок?" data-do="add-gift">${ic('plus',22)}</button></div>`
+ if(!total)return title+empty('Хранилище пусто','Здесь появятся твои подарки для обмена.','',true)+menu('add-gift','box','Как добавить подарок?','Инструкция')+btn('sync','Обновить подарки','vault','secondary')
+ return title+'<div class="vFilters">'+tabs.map(([key,label,count])=>`<button data-do="vault-filter:${key}" aria-pressed="${vaultView===key}">${label} <b>${count}</b></button>`).join('')+'</div>'+
+ (shown.length?'<div class="vTiles">'+shown.map(vaultTile).join('')+'</div>':'<p class="vNone">'+(vaultView==='held'?'В резерве пока нет подарков':'Нет свободных подарков')+'</p>')+
+ '<div class="vActions">'+btn('create','Создать сделку','swap')+textBtn('add-gift','Как добавить подарок?')+'</div>'
 }
 function dealsPage(){
  let title='<div class="line top"><h1>Мои сделки</h1>'+textBtn('reload','Обновить')+'</div>'
@@ -218,7 +234,7 @@ async function copyQuote(){
 function giftCard(slug){
  const g=byGift(slug)
  if(!g)return toast('Обнови хранилище')
- if(isDemo(slug))return modal('Демо-подарок','<h2>'+esc(slugName(slug))+'</h2>'+note('Только для тестового обмена. В Telegram ничего передавать не нужно.')+(g.locked?btn('deal:'+g.locked,'Открыть сделку','lock'):btn('offer:'+slug,'Предложить демо-обмен','swap')))
+ if(isDemo(slug))return modal('Демо-подарок','<div class="summary">'+jewel(slug)+'<h2>Plush Pepe #'+demoNumber(slug)+'</h2><small>ID '+slug.slice(-10)+'</small></div>'+note('Только для тестового обмена. В Telegram ничего передавать не нужно.')+(g.locked?btn('deal:'+g.locked,'Открыть сделку','lock'):btn('offer:'+slug,'Предложить демо-обмен','swap')))
  modal('Твой подарок','<div class="summary">'+jewel(slug)+'<h2>'+esc(slugName(slug))+'</h2><small>'+esc(g.model)+'</small></div>'+
   (g.locked?btn('deal:'+g.locked,'Открыть сделку','lock'):btn('offer:'+slug,'Предложить обмен','swap')+btn('quote-gift:'+slug,'Предложить за валюту','vault','secondary'))+
   btn('nft:'+slug,'Посмотреть в Telegram','arrow','secondary'))
@@ -331,6 +347,7 @@ function handleAction(key){
  if(busy)return
  if(op==='home'||op.startsWith('go-'))return go(op==='home'?'home':op.slice(3))
  if(['storage','safety','invites','help'].includes(op))return explain(op)
+ if(op==='vault-filter'&&['all','free','held'].includes(id)){vaultView=id;page.innerHTML=vault();return}
  if(op==='quick')return modal('Быстрые действия','<div class="quickList">'+menu('sync','vault','Обновить подарки','Из профиля Telegram')+menu('create','swap','Создать сделку','Предложить обмен')+menu('join','scan','По коду','Посмотреть приглашение')+menu('quote-choose','swap','Предложить за валюту','Подготовить условия обмена')+'</div>')
  if(op==='quote-choose')return quoteChoose()
  if(op==='quote-gift')return quoteGift(id)
