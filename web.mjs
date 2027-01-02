@@ -37,6 +37,41 @@ for (const key of ['/index.html','/app.js','/app.css','/assets/seated.webp']) {
 files.set('/', files.get('/index.html'))
 files.set('/healthz', {type:'application/json', bytes:Buffer.from('{"ok":true}')})
 
+// Public Telegram NFT Lottie proxy: same-origin JSON for the web app and CORS for the static mirror.
+// Never proxy arbitrary URLs or pass through private request data.
+const giftAnimationCache=new Map();
+const giftAnimationAgeMs=6*60*60*1000;
+async function serveGiftAnimation(req,res,path){
+  const match=/^\/gift-animation\/([a-z0-9]+-[1-9][0-9]{0,8})\.json$/.exec(path);
+  if(!match){res.writeHead(404).end();return}
+  const key=match[1];
+  res.setHeader('Access-Control-Allow-Origin','*');
+  res.setHeader('Content-Type','application/json; charset=utf-8');
+  res.setHeader('Cache-Control','public, max-age=3600');
+  try{
+    let record=giftAnimationCache.get(key);
+    if(!record||Date.now()-record.when>giftAnimationAgeMs){
+      const url='https://nft.fragment.com/gift/'+key+'.lottie.json';
+      const response=await fetch(url,{signal:AbortSignal.timeout(9000),redirect:'error',headers:{'Accept':'application/json'}});
+      if(!response.ok)throw new Error('Lottie upstream status '+response.status);
+      const len=Number(response.headers.get('content-length')||0);
+      if(len>2_500_000)throw new Error('Lottie resource oversized');
+      const bytes=Buffer.from(await response.arrayBuffer());
+      if(bytes.length>2_500_000)throw new Error('Lottie resource oversized');
+      const json=JSON.parse(bytes.toString('utf8'));
+      if(!json||!Array.isArray(json.layers))throw new Error('Invalid Lottie payload');
+      record={bytes,when:Date.now()};
+      giftAnimationCache.set(key,record);
+      if(giftAnimationCache.size>90)giftAnimationCache.delete(giftAnimationCache.keys().next().value);
+    }
+    res.writeHead(200,{'Content-Length':record.bytes.length});
+    res.end(req.method==='HEAD'?undefined:record.bytes);
+  }catch(error){
+    console.warn('Gift animation unavailable for '+key+': '+String(error.message||error));
+    res.writeHead(502,{'Cache-Control':'no-store'}).end('{"error":"animation_unavailable"}');
+  }
+}
+
 const server = createServer((req,res) => {
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
@@ -45,6 +80,7 @@ const server = createServer((req,res) => {
     return
   }
   const path = req.url.split('?',1)[0]
+  if(path.startsWith('/gift-animation/')){void serveGiftAnimation(req,res,path);return}
   const file = files.get(path)
   if (!file) return res.writeHead(404).end()
   if (path === '/tonconnect-manifest.json') res.setHeader('Access-Control-Allow-Origin','*')
