@@ -14,7 +14,7 @@ const ago=t=>{
  if(minutes>=1440)return when(t)
  return new Intl.RelativeTimeFormat('ru',{numeric:'always'}).format(minutes<60?-minutes:-Math.floor(minutes/60),minutes<60?'minute':'hour')
 }
-const states={open:'Ждёт участника',proposed:'Есть предложение',agreed:'Условия согласованы',verified:'Обмен подтверждён',disputed:'На проверке',cancelled:'Отменена',expired:'Срок истёк',moderated:'Спор закрыт',resolved:'Обращение закрыто',sync:'Подарки обновлены',help:'Новое обращение',paused:'Создание приостановлено',resumed:'Приём возобновлён'}
+const states={demo_done:'Демо-обмен завершён',open:'Ждёт участника',proposed:'Есть предложение',agreed:'Условия согласованы',verified:'Обмен подтверждён',disputed:'На проверке',cancelled:'Отменена',expired:'Срок истёк',moderated:'Спор закрыт',resolved:'Обращение закрыто',sync:'Подарки обновлены',help:'Новое обращение',paused:'Создание приостановлено',resumed:'Приём возобновлён'}
 const errors={not_configured:'Бот ещё не подключён к серверу.',login:'Закрой мини-приложение и открой заново из меню бота.',blocked:'Доступ ограничен. Можно обратиться в поддержку.',rate:'Слишком много запросов. Подожди минуту.',wait:'Обновление уже выполнено. Подожди несколько секунд.',retry:'Данные изменились. Обнови хранилище.',large:'Telegram вернул слишком большую коллекцию. Предыдущие данные сохранены.',telegram:'Telegram не ответил. Проверь статус перед повторной попыткой.',cooldown:'Telegram временно ограничил передачу этого подарка.',ownership:'Telegram не подтвердил владельца. Обнови хранилище.',reserved:'Подарок уже занят в другой сделке.',invalid:'Проверь введённые данные.',forbidden:'Недостаточно прав.',limit:'Сначала закрой одно из предыдущих обращений или предложений.',state:'Состояние сделки изменилось. Обнови список.',not_found:'Код не найден или сделка уже недоступна.',closed:'Срок приглашения истёк.',paused:'Создание новых сделок приостановлено.',pending:'Смена обоих владельцев пока не подтверждена. Резерв сохранён.',database:'Не удалось получить данные. Открой сделку ещё раз для проверки.',offline:'Открой приложение из меню бота в Telegram.',unavailable:'Нет ответа сервера. Обнови данные перед повторной попыткой.'}
 const guides=[['guard','safety','Как устроен<br>резерв','Безопасность'],['chain','invites','Вход<br>по коду','Приглашения'],['safe','storage','Подарки<br>из профиля','Хранилище']]
 const menu=(act,icon,title,sub)=>`<button class="support" data-do="${esc(act)}"><i>${ic(icon,23)}</i><div class="grow"><strong>${esc(title)}</strong><small>${esc(sub)}</small></div>${ic('next',17)}</button>`
@@ -62,7 +62,8 @@ const openPhases=['open','proposed','agreed','disputed']
 const active=d=>openPhases.includes(d.phase)
 const available=()=>state.gifts.filter(g=>!g.locked)
 const alias=()=>state.me?(state.me.handle?'@'+state.me.handle:state.me.name):'в FunPay'
-const slugName=s=>s?(inventoryArt.find(a=>a.slug===s)?.name||state.gifts.find(g=>g.slug===s)?.title||s.split('-')[0].replace(/^./,c=>c.toUpperCase()))+' #'+s.split('-').at(-1):'Встречный подарок'
+const isDemo=s=>typeof s==='string'&&/^demo-pepe-[a-f0-9]{10}$/.test(s)
+const slugName=s=>isDemo(s)?'Демо · Plush Pepe #'+s.slice(-10):s?(inventoryArt.find(a=>a.slug===s)?.name||state.gifts.find(g=>g.slug===s)?.title||s.split('-')[0].replace(/^./,c=>c.toUpperCase()))+' #'+s.split('-').at(-1):'Встречный подарок'
 function jewel(slug){
  const i=inventoryArt.findIndex(g=>g.slug===slug)
  return '<i class="jewel" aria-hidden="true">'+(i===-1?ic(slug?'box':'question',24):'<i class="art nft c'+i+'"></i>')+'</i>'
@@ -134,7 +135,7 @@ function vault(){
  let title='<div class="line top"><h1>Хранилище</h1>'+textBtn('sync','Обновить')+'</div>'
  if(!state.gifts.length)return title+empty('Хранилище пусто','Здесь появятся твои подарки для обмена.','',true)+menu('add-gift','box','Как добавить подарок?','Инструкция')+btn('sync','Обновить подарки','vault','secondary')
  return title+`<section class="balance"><div><small>Подарков</small><b>${state.gifts.length}</b></div><div><small>Доступно</small><b>${available().length}</b></div><div><small>В резерве</small><b>${state.gifts.length-available().length}</b></div></section>
-  <small>Обновлено ${when(state.me.synced)}</small><div class="grid">${state.gifts.map(g=>`<button class="collect" data-do="gift:${esc(g.slug)}">${jewel(g.slug)}<strong>${esc(slugName(g.slug))}</strong><small>${esc(g.model)}</small><span class="badge ${g.locked?'reserved':''}">${g.locked?'В резерве':'Доступен'}</span></button>`).join('')}</div>`+btn('create','Создать сделку','swap')+menu('add-gift','box','Как добавить подарок?','Инструкция')+menu('storage','info','Как добавляются подарки','Что видит FunPay')
+  <small>${!state.me.synced&&state.gifts.some(g=>isDemo(g.slug))?'Демо-подарки':'Обновлено '+when(state.me.synced)}</small><div class="grid">${state.gifts.map(g=>`<button class="collect" data-do="gift:${esc(g.slug)}">${jewel(g.slug)}<strong>${esc(slugName(g.slug))}</strong><small>${esc(g.model)}</small><span class="badge ${g.locked?'reserved':''}">${g.locked?'В резерве':'Доступен'}</span></button>`).join('')}</div>`+btn('create','Создать сделку','swap')+menu('add-gift','box','Как добавить подарок?','Инструкция')+menu('storage','info','Как добавляются подарки','Что видит FunPay')
 }
 function dealsPage(){
  let title='<div class="line top"><h1>Мои сделки</h1>'+textBtn('reload','Обновить')+'</div>'
@@ -189,13 +190,13 @@ function normalizedQuoteAmount(value,currency){
 }
 function quoteChoose(){
  if(!native||!state.me)return connect()
- const gifts=available()
+ const gifts=available().filter(g=>!isDemo(g.slug))
  if(!gifts.length)return modal('Предложить за валюту',note('Сначала обнови подарки из профиля Telegram.')+btn('sync','Обновить подарки','vault'))
  modal('Предложить за валюту','<p>Выбери свой подарок и укажи желаемую сумму.</p><div class="selectList">'+gifts.map(g=>giftRow(g,'quote-gift:'+g.slug)).join('')+'</div>'+note(quoteNotice))
 }
 function quoteGift(slug){
  const g=byGift(slug)
- if(!state.me||!g||g.locked)return toast('Обнови список свободных подарков')
+ if(!state.me||!g||g.locked||isDemo(slug))return toast('Обнови список свободных подарков')
  quoteDraft={slug}
  const opts=Object.entries(quoteCurrencies).map(([id,c])=>`<option value="${id}">${esc(c.title)} · ${id}</option>`).join('')
  modal('Условия предложения',`<div class="summary">${jewel(slug)}<h2>${esc(slugName(slug))}</h2></div><form id="quoteForm" class="quoteForm"><label class="field">Валюта<select id="quoteCurrency" required>${opts}</select></label><label class="field">Сумма<input id="quoteAmount" required inputmode="decimal" maxlength="24" placeholder="0"></label><button type="submit" class="btn primary">Проверить условия</button></form>`+note(quoteNotice))
@@ -217,6 +218,7 @@ async function copyQuote(){
 function giftCard(slug){
  const g=byGift(slug)
  if(!g)return toast('Обнови хранилище')
+ if(isDemo(slug))return modal('Демо-подарок','<h2>'+esc(slugName(slug))+'</h2>'+note('Только для тестового обмена. В Telegram ничего передавать не нужно.')+(g.locked?btn('deal:'+g.locked,'Открыть сделку','lock'):btn('offer:'+slug,'Предложить демо-обмен','swap')))
  modal('Твой подарок','<div class="summary">'+jewel(slug)+'<h2>'+esc(slugName(slug))+'</h2><small>'+esc(g.model)+'</small></div>'+
   (g.locked?btn('deal:'+g.locked,'Открыть сделку','lock'):btn('offer:'+slug,'Предложить обмен','swap')+btn('quote-gift:'+slug,'Предложить за валюту','vault','secondary'))+
   btn('nft:'+slug,'Посмотреть в Telegram','arrow','secondary'))
@@ -224,7 +226,8 @@ function giftCard(slug){
 function choose(offer=null){
  activeInvite=offer
  const source=offer?'<div class="detailBox"><small>Предлагают в обмен</small><strong>'+esc(slugName(offer.offered))+'</strong></div>':''
- const list=available().filter(g=>!offer||g.slug!==offer.offered)
+ const list=available().filter(g=>!offer||(g.slug!==offer.offered&&isDemo(g.slug)===isDemo(offer.offered)))
+ if(!list.length&&isDemo(offer?.offered))return modal('Демо-обмен',source+note('Нужен свободный демо-подарок. Его может выдать администратор по твоему Telegram ID.')+btn('close','Закрыть'))
  if(!list.length)return modal('Создать сделку',source+botEmpty(state.gifts.length?'Нет свободных подарков. Обнови список или проверь активные сделки.':'Сначала обнови подарки из своего профиля Telegram.')+btn(offer?'syncinvite':'sync','Обновить подарки','vault'))
  modal(offer?'Ответить на предложение':'Создать сделку',source+'<p>Выбери свой подарок для обмена.</p><div class="selectList">'+list.map(g=>giftRow(g,(offer?'propose:':'offer:')+g.slug)).join('')+'</div>'+note('Резерв действует внутри FunPay. Владение подарком не изменится.'))
 }
@@ -232,6 +235,7 @@ function confirmOffer(slug,joining){
  const g=byGift(slug)
  if(!g||g.locked)return toast('Обнови список подарков')
  if(joining&&!activeInvite)return
+ if(isDemo(slug))return modal('Демо-обмен',pairs(slug,joining?activeInvite.offered:null)+note('После согласования демо-подарки поменяются местами только в приложении. Настоящие подарки не участвуют.')+btn((joining?'submitjoin:':'submitopen:')+slug,joining?'Предложить демо-обмен':'Создать приглашение','swap'))
  modal('Проверь условия',(joining?pairs(slug,activeInvite.offered):'<div class="summary">'+jewel(slug)+'<h2>'+esc(slugName(slug))+'</h2></div>')+
   '<p>'+(joining?'Ты предлагаешь свой подарок слева. Второй участник сможет принять предложение или отказаться.':'Создадим приватное приглашение на 24 часа. Второй участник предложит свой подарок, а ты решишь, согласиться ли на обмен.')+'</p>'+
   note('Подарки остаются у владельцев. FunPay не выступает гарантом. Участники увидят Telegram ID друг друга. После подтверждения в ленте появятся названия и номера подарков.')+btn((joining?'submitjoin:':'submitopen:')+slug,joining?'Предложить обмен':'Создать приглашение','swap')+btn('close','Отмена','','plain'))
@@ -245,8 +249,9 @@ function showDeal(id){
  const icon=mine?d.offered:d.wanted,second=mine?d.wanted:d.offered
  let html=pairs(icon,second)+'<small>Твой подарок слева · '+when(d.updated_at)+'</small>'
  if(participant)html+='<p class="compact">Telegram ID второго участника · '+esc(participant)+'</p>'
+ if(isDemo(icon))html+=note(d.phase==='demo_done'?'Демо-подарки обменяны. Проверь хранилище.':'Тестовая сделка. Ничего не отправляй в Telegram.')
  if(d.phase==='open')html+='<p>Приглашение действует до '+when(d.valid_to)+'. Код увидит только тот, кому ты его передашь.</p><button class="inviteCode" data-do="copy:'+id+'">'+esc(id)+'</button>'+btn('copy:'+id,'Скопировать код','copy')+(state.bot?btn('share:'+id,'Поделиться','link','secondary'):'')
- if(d.phase==='proposed')html+=note(mine?'Проверь оба подарка перед согласованием. Предложение действительно до '+when(d.valid_to)+'.':'Ждём ответа создателя обмена.')+(mine?btn('agree:'+id,'Согласовать условия','check'):'')
+ if(d.phase==='proposed')html+=note(mine?'Проверь оба подарка перед согласованием. Предложение действительно до '+when(d.valid_to)+'.':'Ждём ответа создателя обмена.')+(mine?btn('agree:'+id,isDemo(icon)?'Завершить демо-обмен':'Согласовать условия','check'):'')
  if(['open','proposed'].includes(d.phase))html+=btn('cancel:'+id,'Отменить предложение','','plain')
  if(['agreed','disputed'].includes(d.phase)){
   html+=note(d.phase==='agreed'?'FunPay не переводит и не удерживает подарки. Проверка подтвердит обмен только после смены обоих владельцев в Telegram.':'Открыт спор. Подарки в резерве FunPay до проверки владельцев или решения администратора.')+
@@ -277,7 +282,7 @@ function admin(a){
  const deals=a.deals.map(d=>`<div class="log"><strong>${esc(states[d.phase])}</strong> · ${esc(slugName(d.offered))} ${d.wanted?'↔ '+esc(slugName(d.wanted)):''}<small>ID ${d.creator} ${d.peer?' / '+d.peer:''} · ${when(d.updated_at)}</small>${d.phase==='disputed'?textBtn('moderate:'+d.id,'Снять резерв без подтверждения'):''}</div>`).join('')
  const logs=a.events.map(e=>`<div class="log">${esc(states[e.action]||e.action)}<small>${e.actor||'Система'} · ${when(e.created_at)}</small></div>`).join('')
  const box=(title,data)=>'<details><summary>'+title+'</summary><div class="timeline">'+(data||'<small>Пока пусто</small>')+'</div></details>'
- modal('Админ-панель',stats+menu('setup','tune','Меню бота','Кнопка «Открыть» и команда /start')+
+ modal('Админ-панель',stats+menu('demo-panel','box','Демо-подарок','Plush Pepe · Себе или по Telegram ID')+menu('setup','tune','Меню бота','Кнопка «Открыть» и команда /start')+
   btn('pause:'+Number(!a.paused),a.paused?'Возобновить новые сделки':'Приостановить новые сделки','','secondary')+
   box('Обращения · '+a.tickets.length,tickets)+box('Последние сделки',deals)+box('Новые пользователи',members)+box('Журнал действий',logs))
 }
@@ -360,6 +365,8 @@ function handleAction(key){
  if(op==='gift')return giftCard(id)
  if(op==='nft'&&byGift(id))return tg.openTelegramLink('https://t.me/nft/'+id)
  if(op==='offer'||op==='propose')return confirmOffer(id,op==='propose')
+ if(op==='demo-panel'&&state.me?.admin)return modal('Демо-подарок',note('Plush Pepe для тестового обмена. Выдай по одному каждому участнику.')+
+  btn('demo-self','Выдать себе','box')+'<label class="field">Telegram ID получателя<input id="demoMember" inputmode="numeric" maxlength="16" placeholder="123456789"></label>'+btn('demo-other','Выдать по ID','box','secondary'))
  if(op==='setup')return confirmChange('Настроить бота?','Установить кнопку «Открыть» слева от ввода и подключить /start. Если у бота уже есть другой обработчик сообщений, он сохранится.','install')
  if(op==='cancel')return confirmChange('Отменить предложение?','Резерв внутри FunPay будет снят.','canceldo:'+id)
  if(op==='report')return confirmChange('Открыть спор?','Операция будет отмечена для администратора. Сервис не может вернуть предметы из Telegram.','reportdo:'+id)
@@ -368,6 +375,12 @@ function handleAction(key){
  if(op==='pause')return confirmChange('Изменить приём сделок?','Изменится доступ к новым предложениям.','pausedo:'+id)
  return task(async()=>{
   if(op==='reload'){await request('state');return toast('Данные обновлены')}
+  if((op==='demo-self'||op==='demo-other')&&state.me?.admin){
+   const value=op==='demo-self'?String(state.me.id):$('#demoMember').value.trim()
+   if(!/^[1-9]\d{0,15}$/.test(value)||Number(value)>=2**52)return toast('Проверь Telegram ID')
+   await request('demo_issue',{member:Number(value)})
+   return modal('Демо-подарок выдан',note('Plush Pepe · Telegram ID '+value)+btn('demo-panel','Выдать ещё','box')+btn('close','Готово','','secondary'))
+  }
   if(op==='admin')return admin(await request('admin'))
   if(op==='install'){
    const x=await request('install');return modal('Меню подключено',note(x.hook==='other'?'Кнопка создана. У бота уже есть другой обработчик, его не меняли. Для входа в сделку передавай сам код.':'Кнопка «Открыть» и команда /start настроены.')+btn('admin','В админ-панель'))
@@ -388,12 +401,12 @@ function handleAction(key){
   if(op==='bell'){await request('read');return inbox()}
   if(op==='notify'){await request('notify');return toast('Настройки сохранены')}
   if(op==='submitopen'||op==='submitjoin'){
-   const r=await request(op==='submitopen'?'create':'join',{gift:id,id:op==='submitjoin'?activeInvite?.id:undefined})
+   const r=await request((isDemo(id)?'demo_':'')+(op==='submitopen'?'create':'join'),{gift:id,id:op==='submitjoin'?activeInvite?.id:undefined})
    filter='all';go('swap');return showDeal(r.focus)
   }
   if(op==='refreshdeal'){await request('state');return showDeal(id)}
   if(['agree','canceldo','reportdo','withdraw','verify'].includes(op)){
-   await request(op.replace(/do$/,''),{id})
+   await request((isDemo(byId(id)?.offered)?'demo_':'')+op.replace(/do$/,''),{id})
    return showDeal(id)
   }
  })
