@@ -62,6 +62,16 @@ export async function dispatch(req,who,rpc,api){
  if(['admin','pause','block','close_ticket','moderate'].includes(op)&&!who.is_admin)throw new Fault('forbidden')
  if(['preview','join','agree','cancel','report','withdraw','verify','close_ticket','moderate'].includes(op)&&!isId(id))throw new Fault('invalid')
  switch(op){
+  case 'demo_issue':
+   if(!who.is_admin)throw new Fault('forbidden')
+   if(!Number.isSafeInteger(req.member)||req.member<1||req.member>=2**52)throw new Fault('invalid')
+   return rpc(op,{member:req.member})
+  case 'demo_create':case 'demo_join':
+   if(typeof gift!=='string'||!/^demo-pepe-[a-f0-9]{10}$/.test(gift)||(op==='demo_join'&&!isId(id)))throw new Fault('invalid')
+   return rpc(op,op==='demo_create'?{gift}:{gift,id})
+  case 'demo_agree':case 'demo_cancel':
+   if(!isId(id))throw new Fault('invalid')
+   return rpc(op,{id})
   case 'state': case 'read':case 'admin':case 'notify':return rpc(op,{})
   case 'close_ticket':case 'preview':case 'report':case 'cancel':case 'moderate':return rpc(op,{id})
   case 'help': {
